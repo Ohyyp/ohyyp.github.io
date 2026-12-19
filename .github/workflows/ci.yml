@@ -22,6 +22,45 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Check portfolio secrets
+        if: inputs.upload_pages
+        id: portfolio_secrets
+        env:
+          PORTFOLIO_CONFIG_TOML: ${{ secrets.PORTFOLIO_CONFIG_TOML }}
+        run: |
+          if [ -n "$PORTFOLIO_CONFIG_TOML" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Checkout portfolio CLI
+        if: steps.portfolio_secrets.outputs.enabled == 'true'
+        uses: actions/checkout@v4
+        with:
+          repository: Ohyyp/portfolio
+          path: .portfolio-cli
+
+      - name: Setup uv for portfolio refresh
+        if: steps.portfolio_secrets.outputs.enabled == 'true'
+        uses: astral-sh/setup-uv@v10.0.1
+
+      - name: Refresh portfolio snapshot from secrets
+        if: steps.portfolio_secrets.outputs.enabled == 'true'
+        env:
+          PORTFOLIO_CONFIG_TOML: ${{ secrets.PORTFOLIO_CONFIG_TOML }}
+          PORTFOLIO_HOLDINGS_TOML: ${{ secrets.PORTFOLIO_HOLDINGS_TOML }}
+        run: |
+          set -euo pipefail
+          tmp_dir="$(mktemp -d)"
+          trap 'rm -rf "$tmp_dir" .portfolio-cli' EXIT
+          printf '%s\n' "$PORTFOLIO_CONFIG_TOML" > "$tmp_dir/config.toml"
+          if [ -n "$PORTFOLIO_HOLDINGS_TOML" ]; then
+            printf '%s\n' "$PORTFOLIO_HOLDINGS_TOML" > "$tmp_dir/holdings.toml"
+          fi
+          uv sync --project .portfolio-cli --locked --no-dev
+          uv run --project .portfolio-cli --no-sync portfolio-allocator --shareable --current "$tmp_dir/config.toml" > src/data/portfolio.json
+
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
 

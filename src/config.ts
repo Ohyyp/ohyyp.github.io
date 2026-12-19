@@ -45,7 +45,7 @@ export const featurePagesConfig: FeaturePagesConfig = {
 	timeline: true,
 	moments: false,
 	about: true,
-	portfolio: false,
+	portfolio: true,
 };
 
 export const navBarConfig: NavBarConfig = {

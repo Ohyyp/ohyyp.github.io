@@ -1,0 +1,19 @@
+---
+import EmptyState from "@components/custom/EmptyState.astro";
+import PortfolioDashboard from "@components/custom/PortfolioDashboard.svelte";
+import { featurePagesConfig } from "@/config";
+import portfolioData from "@/data/portfolio.json";
+import StandaloneLayout from "@/layouts/StandaloneLayout.astro";
+import type { PortfolioSnapshot } from "@/types/portfolio";
+---
+<StandaloneLayout title="投资组合 · Portfolio" description="Unlisted portfolio allocation snapshot" lang="zh-CN">
+    {!featurePagesConfig.portfolio ? (
+        <main class="max-w-xl mx-auto px-4 py-20">
+            <EmptyState message="该页面暂未开启" card={false} />
+        </main>
+    ) : (
+        <main>
+            <PortfolioDashboard snapshot={portfolioData as unknown as PortfolioSnapshot} defaultLang="zh_CN" client:load />
+        </main>
+    )}
+</StandaloneLayout>

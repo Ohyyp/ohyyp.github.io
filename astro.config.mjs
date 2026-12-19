@@ -108,7 +108,15 @@ export default defineConfig({
 		sitemap({
 			filter: (page) => {
 				const pathname = new URL(page).pathname;
-				if (pathname === "/404" || pathname === "/404/" || pathname === "/404.html") {
+				if (
+					pathname === "/404" ||
+					pathname === "/404/" ||
+					pathname === "/404.html" ||
+					pathname === "/portfolio" ||
+					pathname === "/portfolio/" ||
+					pathname === "/en/portfolio" ||
+					pathname === "/en/portfolio/"
+				) {
 					return false;
 				}
 				return !disabledRoutes.some(

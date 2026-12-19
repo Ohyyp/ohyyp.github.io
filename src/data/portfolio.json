@@ -1,0 +1,282 @@
+{
+  "schemaVersion": "1.0",
+  "summary": {
+    "asOf": "2026-11-25",
+    "updatedAt": "2026-11-25T16:30:00Z",
+    "currency": "USD",
+    "grossExposurePct": 96.5,
+    "netCashPct": 3.5,
+    "borrowingPct": 8.0,
+    "futuresExposurePct": 16.5,
+    "totalExposurePct": 113.0,
+    "holdingsCount": 8,
+    "sampleData": true
+  },
+  "allocationTree": [
+    {
+      "name": "Core",
+      "value": [71.5, 16.8],
+      "bucket": "Core",
+      "children": [
+        {
+          "name": "SPYM",
+          "value": [28.0, 14.2],
+          "ticker": "SPYM",
+          "assetClass": "ETF",
+          "bucket": "Core",
+          "price": 71.4,
+          "expenseRatioPct": 0.02,
+          "oneYearChangePct": 14.2,
+          "athDrawdownPct": -2.1,
+          "ytdDrawdownPct": -1.4,
+          "countsToward": null
+        },
+        {
+          "name": "QNDX",
+          "value": [31.5, 18.6],
+          "ticker": "QNDX",
+          "assetClass": "ETF",
+          "bucket": "Core",
+          "price": 198.5,
+          "expenseRatioPct": 0.15,
+          "oneYearChangePct": 18.6,
+          "athDrawdownPct": -3.4,
+          "ytdDrawdownPct": -2.8,
+          "countsToward": null
+        },
+        {
+          "name": "QQQM",
+          "value": [12.0, 18.4],
+          "ticker": "QQQM",
+          "assetClass": "ETF",
+          "bucket": "Core",
+          "price": 212.8,
+          "expenseRatioPct": 0.15,
+          "oneYearChangePct": 18.4,
+          "athDrawdownPct": -3.6,
+          "ytdDrawdownPct": -2.9,
+          "countsToward": "QNDX"
+        }
+      ]
+    },
+    {
+      "name": "Satellite",
+      "value": [25.0, 21.4],
+      "bucket": "Satellite",
+      "children": [
+        {
+          "name": "NVDA",
+          "value": [11.0, 28.5],
+          "ticker": "NVDA",
+          "assetClass": "Equity",
+          "bucket": "Satellite",
+          "price": 148.2,
+          "expenseRatioPct": null,
+          "oneYearChangePct": 28.5,
+          "athDrawdownPct": -6.2,
+          "ytdDrawdownPct": -4.5,
+          "countsToward": null
+        },
+        {
+          "name": "SCHG",
+          "value": [9.0, 19.1],
+          "ticker": "SCHG",
+          "assetClass": "ETF",
+          "bucket": "Satellite",
+          "price": 28.9,
+          "expenseRatioPct": 0.04,
+          "oneYearChangePct": 19.1,
+          "athDrawdownPct": -2.7,
+          "ytdDrawdownPct": -1.9,
+          "countsToward": null
+        },
+        {
+          "name": "AAPL",
+          "value": [5.0, 10.3],
+          "ticker": "AAPL",
+          "assetClass": "Equity",
+          "bucket": "Satellite",
+          "price": 231.5,
+          "expenseRatioPct": null,
+          "oneYearChangePct": 10.3,
+          "athDrawdownPct": -4.8,
+          "ytdDrawdownPct": -3.1,
+          "countsToward": null
+        }
+      ]
+    },
+    {
+      "name": "Cash",
+      "value": [3.5, 0.0],
+      "bucket": "Cash",
+      "assetClass": "Cash"
+    }
+  ],
+  "exposureTargets": [
+    {
+      "target": "QNDX",
+      "bucket": "Core",
+      "securitiesPct": 43.5,
+      "futuresPct": 9.5,
+      "totalPct": 53.0
+    },
+    {
+      "target": "SPYM",
+      "bucket": "Core",
+      "securitiesPct": 28.0,
+      "futuresPct": 7.0,
+      "totalPct": 35.0
+    },
+    {
+      "target": "NVDA",
+      "bucket": "Satellite",
+      "securitiesPct": 11.0,
+      "futuresPct": 0.0,
+      "totalPct": 11.0
+    },
+    {
+      "target": "SCHG",
+      "bucket": "Satellite",
+      "securitiesPct": 9.0,
+      "futuresPct": 0.0,
+      "totalPct": 9.0
+    },
+    {
+      "target": "AAPL",
+      "bucket": "Satellite",
+      "securitiesPct": 5.0,
+      "futuresPct": 0.0,
+      "totalPct": 5.0
+    }
+  ],
+  "holdings": [
+    {
+      "ticker": "QNDX",
+      "name": "Nasdaq-100 Core ETF",
+      "assetClass": "ETF",
+      "bucket": "Core",
+      "weightPct": 31.5,
+      "exposurePct": 31.5,
+      "price": 198.5,
+      "expenseRatioPct": 0.15,
+      "oneYearChangePct": 18.6,
+      "athDrawdownPct": -3.4,
+      "ytdDrawdownPct": -2.8,
+      "countsToward": null
+    },
+    {
+      "ticker": "SPYM",
+      "name": "S&P 500 Core ETF",
+      "assetClass": "ETF",
+      "bucket": "Core",
+      "weightPct": 28.0,
+      "exposurePct": 28.0,
+      "price": 71.4,
+      "expenseRatioPct": 0.02,
+      "oneYearChangePct": 14.2,
+      "athDrawdownPct": -2.1,
+      "ytdDrawdownPct": -1.4,
+      "countsToward": null
+    },
+    {
+      "ticker": "QQQM",
+      "name": "Invesco NASDAQ 100 ETF",
+      "assetClass": "ETF",
+      "bucket": "Core",
+      "weightPct": 12.0,
+      "exposurePct": 12.0,
+      "price": 212.8,
+      "expenseRatioPct": 0.15,
+      "oneYearChangePct": 18.4,
+      "athDrawdownPct": -3.6,
+      "ytdDrawdownPct": -2.9,
+      "countsToward": "QNDX"
+    },
+    {
+      "ticker": "NVDA",
+      "name": "NVIDIA Corp.",
+      "assetClass": "Equity",
+      "bucket": "Satellite",
+      "weightPct": 11.0,
+      "exposurePct": 11.0,
+      "price": 148.2,
+      "expenseRatioPct": null,
+      "oneYearChangePct": 28.5,
+      "athDrawdownPct": -6.2,
+      "ytdDrawdownPct": -4.5,
+      "countsToward": null
+    },
+    {
+      "ticker": "SCHG",
+      "name": "Schwab U.S. Large-Cap Growth ETF",
+      "assetClass": "ETF",
+      "bucket": "Satellite",
+      "weightPct": 9.0,
+      "exposurePct": 9.0,
+      "price": 28.9,
+      "expenseRatioPct": 0.04,
+      "oneYearChangePct": 19.1,
+      "athDrawdownPct": -2.7,
+      "ytdDrawdownPct": -1.9,
+      "countsToward": null
+    },
+    {
+      "ticker": "AAPL",
+      "name": "Apple Inc.",
+      "assetClass": "Equity",
+      "bucket": "Satellite",
+      "weightPct": 5.0,
+      "exposurePct": 5.0,
+      "price": 231.5,
+      "expenseRatioPct": null,
+      "oneYearChangePct": 10.3,
+      "athDrawdownPct": -4.8,
+      "ytdDrawdownPct": -3.1,
+      "countsToward": null
+    },
+    {
+      "ticker": "MNQ",
+      "name": "Micro E-mini Nasdaq-100 Futures",
+      "assetClass": "Futures",
+      "bucket": "Futures",
+      "weightPct": 0.0,
+      "exposurePct": 9.5,
+      "price": 21350.0,
+      "expenseRatioPct": null,
+      "oneYearChangePct": null,
+      "athDrawdownPct": null,
+      "ytdDrawdownPct": null,
+      "countsToward": "QNDX"
+    },
+    {
+      "ticker": "MES",
+      "name": "Micro E-mini S&P 500 Futures",
+      "assetClass": "Futures",
+      "bucket": "Futures",
+      "weightPct": 0.0,
+      "exposurePct": 7.0,
+      "price": 6045.0,
+      "expenseRatioPct": null,
+      "oneYearChangePct": null,
+      "athDrawdownPct": null,
+      "ytdDrawdownPct": null,
+      "countsToward": "SPYM"
+    }
+  ],
+  "navHistory": {
+    "dimensions": ["date", "Portfolio", "SPY", "QQQ"],
+    "source": [
+      { "date": "2026-01-01", "Portfolio": 100.0, "SPY": 100.0, "QQQ": 100.0 },
+      { "date": "2026-02-01", "Portfolio": 103.2, "SPY": 102.4, "QQQ": 103.8 },
+      { "date": "2026-03-01", "Portfolio": 105.8, "SPY": 104.1, "QQQ": 106.2 },
+      { "date": "2026-04-01", "Portfolio": 102.9, "SPY": 101.8, "QQQ": 102.5 },
+      { "date": "2026-05-01", "Portfolio": 108.4, "SPY": 105.6, "QQQ": 108.9 },
+      { "date": "2026-06-01", "Portfolio": 112.1, "SPY": 108.2, "QQQ": 112.4 },
+      { "date": "2026-07-01", "Portfolio": 115.6, "SPY": 110.9, "QQQ": 115.8 },
+      { "date": "2026-08-01", "Portfolio": 113.4, "SPY": 109.7, "QQQ": 113.1 },
+      { "date": "2026-09-01", "Portfolio": 117.9, "SPY": 112.5, "QQQ": 117.5 },
+      { "date": "2026-10-01", "Portfolio": 120.5, "SPY": 114.2, "QQQ": 119.8 },
+      { "date": "2026-11-01", "Portfolio": 124.2, "SPY": 116.8, "QQQ": 122.9 }
+    ]
+  }
+}

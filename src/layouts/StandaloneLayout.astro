@@ -1,0 +1,48 @@
+---
+import "@fontsource/roboto/400.css";
+import "@fontsource/roboto/500.css";
+import "@fontsource/roboto/700.css";
+import { AUTO_MODE, DARK_MODE, DEFAULT_THEME, LIGHT_MODE } from "@constants/constants";
+import { defaultFavicons } from "@constants/icon";
+import { url } from "@utils/url-utils";
+
+interface Props {
+	title: string;
+	description?: string;
+	lang?: string;
+}
+
+const { title, description = "", lang = "zh-CN" } = Astro.props;
+---
+<!DOCTYPE html>
+<html lang={lang} class="transition text-[14px] md:text-[16px]">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="robots" content="noindex, nofollow" />
+		<title>{title}</title>
+		{description && <meta name="description" content={description} />}
+		{defaultFavicons.map((favicon) => (
+			<link
+				rel="icon"
+				href={favicon.src.startsWith("/") ? url(favicon.src) : favicon.src}
+				sizes={favicon.sizes}
+				media={favicon.theme && `(prefers-color-scheme: ${favicon.theme})`}
+			/>
+		))}
+		<script is:inline define:vars={{ DEFAULT_THEME, LIGHT_MODE, DARK_MODE, AUTO_MODE }}>
+			const theme = localStorage.getItem("theme") || DEFAULT_THEME;
+			if (theme === DARK_MODE || (theme === AUTO_MODE && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
+				document.documentElement.classList.add("dark");
+			} else if (theme === LIGHT_MODE || theme === AUTO_MODE) {
+				document.documentElement.classList.remove("dark");
+			}
+		</script>
+	</head>
+	<body
+		class="min-h-screen bg-slate-50 text-slate-900 dark:bg-zinc-950 dark:text-zinc-100 transition-colors antialiased"
+		data-pagefind-ignore
+	>
+		<slot />
+	</body>
+</html>

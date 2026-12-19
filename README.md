@@ -32,7 +32,7 @@ pnpm preview                     # Preview production build (required for Pagefi
 
 ## Deployment & CI/CD
 
-Pull requests to `main` run `.github/workflows/ci.yml` (`check`, unit tests, component tests, build, and `dist/` integration tests). Pushes to `main` and a weekly schedule trigger `.github/workflows/deploy.yml`, reusing `.github/workflows/ci.yml` before deploying to GitHub Pages. Ensure **Settings → Pages → Source** is set to **GitHub Actions** on GitHub.
+Pull requests to `main` run `.github/workflows/ci.yml` (`check`, unit tests, component tests, build, and `dist/` integration tests). Pushes to `main` and a weekday post-close schedule (`deploy.yml`) trigger `.github/workflows/deploy.yml`, reusing `.github/workflows/ci.yml` before deploying to GitHub Pages. When `PORTFOLIO_CONFIG_TOML` (and `PORTFOLIO_HOLDINGS_TOML` in split-config mode) GitHub Actions Secrets are set on the repository, deploy runs temporarily refresh `src/data/portfolio.json` in memory using `Ohyyp/portfolio` (`portfolio-allocator --shareable --current`) without committing real holdings to git. Ensure **Settings → Pages → Source** is set to **GitHub Actions** on GitHub.
 
 ## License & Attribution
 

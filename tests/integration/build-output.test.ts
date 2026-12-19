@@ -73,6 +73,7 @@ describe("built dist/ integration checks", () => {
 			"index.html",
 			"en/index.html",
 			"404.html",
+			"portfolio/index.html",
 			"about/index.html",
 			"en/about/index.html",
 			"archive/index.html",
@@ -168,6 +169,29 @@ describe("built dist/ integration checks", () => {
 			expect(postImmersive).toContain("lg:flex");
 			expect(zhPost).not.toContain('href="#"');
 		}
+	});
+
+	it("keeps /portfolio/ isolated, noindex, off sitemap/search/blog", () => {
+		const portfolioHtml = readDist("portfolio/index.html");
+		const zhHome = readDist("index.html");
+		const enHome = readDist("en/index.html");
+		const sitemap = readDist("sitemap-0.xml");
+		const robots = readDist("robots.txt");
+
+		expect(portfolioHtml).toContain('<html lang="zh-CN"');
+		expect(portfolioHtml).toContain("投资组合");
+		expect(portfolioHtml).toContain('<meta name="robots" content="noindex, nofollow">');
+		expect(portfolioHtml).toContain("data-pagefind-ignore");
+		expect(portfolioHtml).not.toContain('id="navbar"');
+		expect(portfolioHtml).not.toContain('id="sidebar"');
+		expect(portfolioHtml).not.toContain('id="swup-container"');
+
+		expect(zhHome).not.toContain("/portfolio");
+		expect(enHome).not.toContain("/portfolio");
+		expect(zhHome).not.toContain("echarts");
+		expect(enHome).not.toContain("echarts");
+		expect(sitemap).not.toContain("/portfolio");
+		expect(robots).not.toContain("/portfolio");
 	});
 
 	it("generates valid localized RSS feeds without duplicate locale prefixes", () => {
