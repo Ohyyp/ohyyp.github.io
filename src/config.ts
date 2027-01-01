@@ -46,6 +46,7 @@ export const featurePagesConfig: FeaturePagesConfig = {
 	moments: false,
 	about: true,
 	portfolio: true,
+	mayhemItems: true,
 };
 
 export const navBarConfig: NavBarConfig = {

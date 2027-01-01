@@ -1,0 +1,17 @@
+---
+import EmptyState from "@components/custom/EmptyState.astro";
+import MayhemItemBrowser from "@components/custom/MayhemItemBrowser.svelte";
+import { featurePagesConfig } from "@/config";
+import StandaloneLayout from "@/layouts/StandaloneLayout.astro";
+---
+<StandaloneLayout title="海斗装备" description="海克斯大乱斗装备查询与筛选" lang="zh-CN">
+    {!featurePagesConfig.mayhemItems ? (
+        <main class="max-w-xl mx-auto px-4 py-20">
+            <EmptyState message="该页面暂未开启" card={false} />
+        </main>
+    ) : (
+        <main>
+            <MayhemItemBrowser defaultTier="legendary" client:load />
+        </main>
+    )}
+</StandaloneLayout>

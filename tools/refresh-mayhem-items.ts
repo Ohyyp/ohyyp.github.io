@@ -1,0 +1,47 @@
+import fs from "node:fs/promises";
+import { buildSnapshot } from "../src/utils/lol-items/build.ts";
+
+const DATA_DRAGON = "https://ddragon.leagueoflegends.com";
+const COMMUNITY_DRAGON = "https://raw.communitydragon.org";
+const OUTPUT = new URL("../src/data/mayhem-items.json", import.meta.url);
+
+async function getJson(url: string) {
+	const response = await fetch(url);
+	if (!response.ok) throw new Error(`${response.status} ${url}`);
+	return response.json();
+}
+
+const [version] = await getJson(`${DATA_DRAGON}/api/versions.json`);
+const patch = version.split(".").slice(0, 2).join(".");
+const game = `${COMMUNITY_DRAGON}/${patch}/game`;
+console.log(`Fetching patch ${patch}`);
+
+const [items, englishItems, bin, strings, map] = await Promise.all([
+	getJson(`${DATA_DRAGON}/cdn/${version}/data/zh_CN/item.json`),
+	getJson(`${DATA_DRAGON}/cdn/${version}/data/en_US/item.json`),
+	getJson(`${game}/items.cdtb.bin.json`),
+	getJson(`${game}/zh_cn/data/menu/en_us/lol.stringtable.json`),
+	getJson(`${game}/data/maps/shipping/map12/map12.bin.json`),
+]);
+
+const englishNames = Object.fromEntries(
+	Object.entries(englishItems.data as Record<string, { name: string }>).map(
+		([id, item]) => [id, item.name],
+	),
+);
+
+const snapshot = buildSnapshot(
+	{
+		version,
+		items: items.data,
+		englishNames,
+		bin,
+		strings: strings.entries,
+		map,
+	},
+	(message) => console.warn(`! ${message}`),
+);
+await fs.writeFile(OUTPUT, `${JSON.stringify(snapshot)}\n`);
+
+const approximate = snapshot.items.filter((item) => item.approximate).length;
+console.log(`Saved ${snapshot.items.length} items, ${approximate} approximate`);

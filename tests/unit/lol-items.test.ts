@@ -1,0 +1,189 @@
+import { describe, expect, it } from "vitest";
+import type { LolItem } from "@/types/lol-items";
+import { buildSnapshot, type ItemSources } from "@/utils/lol-items/build";
+import { hashName } from "@/utils/lol-items/calc";
+import { type ItemCriteria, selectItems } from "@/utils/lol-items/filter";
+import { lineText } from "@/utils/lol-items/tooltip";
+
+function createItem(item: Partial<LolItem> & { name: string }): LolItem {
+	return {
+		id: item.total ?? 0,
+		search: item.name,
+		tier: "legendary",
+		total: 0,
+		sell: 0,
+		stats: {},
+		traits: [],
+		from: [],
+		into: [],
+		effects: [],
+		...item,
+	};
+}
+
+const sampleItems = [
+	createItem({
+		name: "法师鞋",
+		tier: "boots",
+		total: 1100,
+		stats: { magicPen: 12, moveSpeed: 45 },
+	}),
+	createItem({
+		name: "重伤弓",
+		search: "重伤弓;mortal reminder;zsg",
+		total: 3000,
+		stats: { ad: 35 },
+		traits: ["grievous"],
+		effects: [["施加", ["keyword", "40% 重伤"]]],
+	}),
+	createItem({
+		name: "吸血刀",
+		total: 2800,
+		stats: { ad: 60, moveSpeedPct: 4 },
+	}),
+];
+
+const baseCriteria: ItemCriteria = {
+	query: "",
+	tier: "all",
+	stats: [],
+	traits: [],
+	sortKey: "total",
+	descending: true,
+};
+
+const names = (criteria: Partial<ItemCriteria>) =>
+	selectItems(sampleItems, { ...baseCriteria, ...criteria }).map(
+		(item) => item.name,
+	);
+
+function createSources(effect: string): ItemSources {
+	const gold = { total: 3000, sell: 2100, purchasable: true };
+	return {
+		version: "1.1.1",
+		items: {
+			1: { name: "测试剑", description: "<mainText>简略</mainText>", gold },
+			2: { name: "峡谷剑", description: "", gold },
+		},
+		englishNames: { 1: "Test Sword" },
+		bin: {
+			"Items/1": {
+				epicness: 5,
+				mFlatPhysicalDamageMod: 40,
+				mDataValues: [
+					{ mName: "Ratio", mValue: 0.1 },
+					{ mName: "Burn", mValue: 0.02 },
+					{ mName: "Cooldown", mValue: 90 },
+				],
+				DataValuesModeOverride: {
+					ARAM: {
+						DataValues: [
+							{ mName: "Burn", mValue: 0.018 },
+							{ mName: "Cooldown", mValue: 75 },
+						],
+					},
+					Kiwi: { DataValues: [{ mName: "Cooldown", mValue: 60 }] },
+				},
+				mItemCalculations: {
+					[hashName("Damage")]: {
+						__type: "{e9a3c91d}",
+						mFormulaParts: [
+							{
+								__type: "ByCharLevelInterpolationCalculationPart",
+								mStartValue: 100,
+								mEndValue: 200,
+							},
+							{
+								__type: "StatByNamedDataValueCalculationPart",
+								mDataValue: hashName("Ratio"),
+							},
+						],
+						mRangedMultiplier: {
+							__type: "NumberCalculationPart",
+							mNumber: 0.5,
+						},
+					},
+					Unknown: {
+						__type: "GameCalculation",
+						mFormulaParts: [{ __type: "FutureCalculationPart" }],
+					},
+				},
+			},
+			"Items/2": { epicness: 5 },
+		},
+		strings: {
+			generatedtip_item_1_description: `<section></section><section><attention>%i:scaleAD%@FlatPhysicalDamageMod@</attention>攻击力</section><section>${effect}</section>`,
+			item_cooldown: "%i:cooldown% (@Cooldown@秒)",
+		},
+		map: {
+			mode: {
+				__type: "GameModeMapData",
+				mModeName: "Kiwi",
+				itemLists: ["list"],
+			},
+			list: { __type: "GameModeItemList", mItems: ["Items/1"] },
+		},
+	};
+}
+
+describe("mayhem item builder", () => {
+	it("keeps only the mode pool and ignores regular ARAM values", () => {
+		const { items } = buildSnapshot(
+			createSources(
+				"<passive>灼烧</passive> {{Item_Cooldown}}<br>每秒@Burn*100@%<shield>护盾</shield>",
+			),
+		);
+		expect(items.map((item) => item.id)).toEqual([1]);
+		expect(items[0].search).toBe("测试剑;test sword");
+		expect(items[0].stats).toEqual({ ad: 40 });
+		expect(items[0].traits).toEqual(["shield"]);
+		expect(items[0].effects[0][0]).toEqual(["title", "灼烧"]);
+		expect(items[0].effects.map(lineText)).toEqual([
+			"灼烧 (60秒)",
+			"每秒2%护盾",
+		]);
+	});
+
+	it("renders level scaling, stat ratios, and ranged penalties", () => {
+		const { items } = buildSnapshot(createSources("造成@Damage@伤害"));
+		expect(items[0].effects.map(lineText)).toEqual([
+			"造成(100–200（随等级） + 10% 法术强度)（近战）/ (50–100（随等级） + 5% 法术强度)（远程）伤害",
+		]);
+	});
+
+	it("falls back to the official summary when a calculation is unknown", () => {
+		const warnings: string[] = [];
+		const { items } = buildSnapshot(createSources("@Unknown@"), (message) =>
+			warnings.push(message),
+		);
+		expect(items[0].approximate).toBe(true);
+		expect(items[0].effects.map(lineText)).toEqual(["简略"]);
+		expect(warnings).toHaveLength(1);
+	});
+});
+
+describe("mayhem item filters", () => {
+	it("combines stat, trait, and tier filters", () => {
+		expect(names({ stats: ["ad"] })).toEqual(["重伤弓", "吸血刀"]);
+		expect(names({ stats: ["ad"], traits: ["grievous"] })).toEqual(["重伤弓"]);
+		expect(names({ stats: ["ad", "ap"] })).toEqual([]);
+		expect(names({ tier: "boots" })).toEqual(["法师鞋"]);
+	});
+
+	it("matches either flat or percent movement speed", () => {
+		expect(names({ stats: ["move"] })).toEqual(["吸血刀", "法师鞋"]);
+	});
+
+	it("searches names, aliases, and effect text", () => {
+		for (const query of ["重伤弓", "MORTAL", "zsg", "40% 重伤"]) {
+			expect(names({ query }), query).toEqual(["重伤弓"]);
+		}
+		expect(names({ query: "不存在" })).toEqual([]);
+	});
+
+	it("sorts by price or stat in both directions", () => {
+		expect(names({})).toEqual(["重伤弓", "吸血刀", "法师鞋"]);
+		expect(names({ descending: false })[0]).toBe("法师鞋");
+		expect(names({ stats: ["ad"], sortKey: "ad" })[0]).toBe("吸血刀");
+	});
+});

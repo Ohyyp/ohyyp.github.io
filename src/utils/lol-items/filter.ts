@@ -1,0 +1,164 @@
+import type { LolItem, LolTier } from "../../types/lol-items.ts";
+import { lineText } from "./tooltip.ts";
+
+export interface StatFilter {
+	id: string;
+	label: string;
+	keys: string[];
+}
+
+export type SortKey = "total" | string;
+
+export interface ItemCriteria {
+	query: string;
+	tier: LolTier | "all";
+	stats: string[];
+	traits: string[];
+	sortKey: SortKey;
+	descending: boolean;
+}
+
+export const TIER_LABELS: Record<LolTier, string> = {
+	legendary: "传说",
+	prismatic: "棱彩",
+	boots: "鞋子",
+	epic: "史诗",
+	basic: "基础",
+	consumable: "消耗品",
+};
+
+export const STAT_LABELS: Record<string, { label: string; unit?: "%" }> = {
+	ad: { label: "攻击力" },
+	ap: { label: "法术强度" },
+	attackSpeed: { label: "攻击速度", unit: "%" },
+	crit: { label: "暴击几率", unit: "%" },
+	critDamage: { label: "暴击伤害", unit: "%" },
+	haste: { label: "技能急速" },
+	lethality: { label: "穿甲" },
+	armorPen: { label: "护甲穿透", unit: "%" },
+	magicPen: { label: "法术穿透" },
+	magicPenPct: { label: "法术穿透", unit: "%" },
+	hp: { label: "生命值" },
+	armor: { label: "护甲" },
+	mr: { label: "魔法抗性" },
+	tenacity: { label: "韧性", unit: "%" },
+	lifesteal: { label: "生命偷取", unit: "%" },
+	omnivamp: { label: "全能吸血", unit: "%" },
+	hpRegen: { label: "基础生命回复", unit: "%" },
+	healPower: { label: "治疗和护盾强度", unit: "%" },
+	mana: { label: "法力" },
+	manaRegen: { label: "基础法力回复", unit: "%" },
+	moveSpeed: { label: "移动速度" },
+	moveSpeedPct: { label: "移动速度", unit: "%" },
+	goldPer10: { label: "金币/10秒" },
+};
+
+export const STAT_FILTER_GROUPS: { label: string; filters: StatFilter[] }[] = [
+	{
+		label: "输出",
+		filters: [
+			{ id: "ad", label: "攻击力", keys: ["ad"] },
+			{ id: "ap", label: "法强", keys: ["ap"] },
+			{ id: "attackSpeed", label: "攻速", keys: ["attackSpeed"] },
+			{ id: "crit", label: "暴击", keys: ["crit"] },
+			{ id: "haste", label: "技能急速", keys: ["haste"] },
+			{ id: "lethality", label: "穿甲", keys: ["lethality"] },
+			{ id: "armorPen", label: "护甲穿透 %", keys: ["armorPen"] },
+			{ id: "magicPen", label: "固定法穿", keys: ["magicPen"] },
+			{ id: "magicPenPct", label: "法穿 %", keys: ["magicPenPct"] },
+		],
+	},
+	{
+		label: "生存",
+		filters: [
+			{ id: "hp", label: "生命值", keys: ["hp"] },
+			{ id: "armor", label: "护甲", keys: ["armor"] },
+			{ id: "mr", label: "魔抗", keys: ["mr"] },
+			{ id: "lifesteal", label: "生命偷取", keys: ["lifesteal"] },
+			{ id: "omnivamp", label: "全能吸血", keys: ["omnivamp"] },
+			{ id: "tenacity", label: "韧性", keys: ["tenacity"] },
+			{ id: "hpRegen", label: "生命回复", keys: ["hpRegen"] },
+		],
+	},
+	{
+		label: "功能",
+		filters: [
+			{ id: "move", label: "移速", keys: ["moveSpeedPct", "moveSpeed"] },
+			{ id: "healPower", label: "治疗护盾强度", keys: ["healPower"] },
+			{ id: "mana", label: "法力", keys: ["mana"] },
+			{ id: "manaRegen", label: "法力回复", keys: ["manaRegen"] },
+		],
+	},
+];
+
+export const TRAIT_LABELS: Record<string, string> = {
+	active: "主动",
+	onHit: "攻击特效",
+	spellblade: "咒刃",
+	energized: "盈能",
+	lifeline: "救主灵刃",
+	shield: "护盾",
+	spellShield: "法术护盾",
+	heal: "治疗",
+	grievous: "重伤",
+	slow: "减速",
+	execute: "处决",
+};
+
+const FILTERS_BY_ID = new Map(
+	STAT_FILTER_GROUPS.flatMap((group) => group.filters).map((filter) => [
+		filter.id,
+		filter,
+	]),
+);
+
+export function statValue(item: LolItem, filterId: string): number {
+	const keys = FILTERS_BY_ID.get(filterId)?.keys ?? [];
+	return Math.max(0, ...keys.map((key) => item.stats[key] ?? 0));
+}
+
+function matchesQuery(item: LolItem, query: string): boolean {
+	const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+	if (words.length === 0) return true;
+	const text = `${item.search};${item.effects.map(lineText).join(";")}`;
+	const haystack = text.toLowerCase();
+	return words.every((word) => haystack.includes(word));
+}
+
+export function matchItems(
+	items: LolItem[],
+	criteria: Omit<ItemCriteria, "tier" | "sortKey" | "descending">,
+): LolItem[] {
+	return items.filter(
+		(item) =>
+			criteria.stats.every((id) => statValue(item, id) > 0) &&
+			criteria.traits.every((trait) => item.traits.includes(trait)) &&
+			matchesQuery(item, criteria.query),
+	);
+}
+
+export function sortItems(
+	items: LolItem[],
+	sortKey: SortKey,
+	descending: boolean,
+): LolItem[] {
+	const value = (item: LolItem) =>
+		sortKey === "total" ? item.total : statValue(item, sortKey);
+	const direction = descending ? -1 : 1;
+	return [...items].sort(
+		(a, b) =>
+			direction * (value(a) - value(b)) ||
+			b.total - a.total ||
+			a.name.localeCompare(b.name, "zh-CN"),
+	);
+}
+
+export function selectItems(
+	items: LolItem[],
+	criteria: ItemCriteria,
+): LolItem[] {
+	const matched = matchItems(items, criteria).filter(
+		(item) => criteria.tier === "all" || item.tier === criteria.tier,
+	);
+	return sortItems(matched, criteria.sortKey, criteria.descending);
+}

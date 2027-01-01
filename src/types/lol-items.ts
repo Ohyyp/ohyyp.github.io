@@ -1,0 +1,26 @@
+export type LolTier =
+	"legendary" | "epic" | "basic" | "boots" | "consumable" | "prismatic";
+
+export type LolRun = string | [tone: string, text: string];
+
+export type LolLine = LolRun[];
+
+export interface LolItem {
+	id: number;
+	name: string;
+	search: string;
+	tier: LolTier;
+	total: number;
+	sell: number;
+	stats: Record<string, number>;
+	traits: string[];
+	from: number[];
+	into: number[];
+	effects: LolLine[];
+	approximate?: boolean;
+}
+
+export interface LolItemSnapshot {
+	version: string;
+	items: LolItem[];
+}

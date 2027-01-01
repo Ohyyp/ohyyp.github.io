@@ -75,6 +75,7 @@ export type FeaturePagesConfig = {
 	moments: boolean;
 	about: boolean;
 	portfolio: boolean;
+	mayhemItems: boolean;
 };
 
 export type CommentsConfig = {
@@ -121,9 +122,7 @@ export type LicenseConfig = {
 };
 
 export type LIGHT_DARK_MODE =
-	| typeof LIGHT_MODE
-	| typeof DARK_MODE
-	| typeof AUTO_MODE;
+	typeof LIGHT_MODE | typeof DARK_MODE | typeof AUTO_MODE;
 
 export type BlogPostData = {
 	body: string;
