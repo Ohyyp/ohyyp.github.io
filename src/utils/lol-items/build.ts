@@ -11,6 +11,7 @@ import {
 	withHashedKeys,
 } from "./calc.ts";
 import { classifyLegendary } from "./classify.ts";
+import { ITEM_NOTES } from "./notes.ts";
 import { readSeries } from "./series.ts";
 import {
 	expandTemplate,
@@ -161,6 +162,21 @@ function readStats(
 	return stats;
 }
 
+function addUnlistedStats(
+	stats: Record<string, number>,
+	node: BinNode,
+): Record<string, number> {
+	const all = { ...stats };
+	for (const [field, value] of Object.entries(node)) {
+		const reference = field.replace(/^m(?=[A-Z])/, "").toLowerCase();
+		const key = STAT_REFERENCES[reference];
+		if (!key || key in all || typeof value !== "number" || !value) continue;
+		const scale = /^percent|crit/.test(reference) ? 100 : 1;
+		all[key] = Number((value * scale).toFixed(2));
+	}
+	return all;
+}
+
 function readTier(
 	item: DataDragonItem,
 	node: BinNode,
@@ -243,8 +259,9 @@ export function buildSnapshot(
 		if (!template) report("no template");
 		const { stats, body } = readSections(template ?? "");
 		const ctx = createContext(node);
-		const itemStats = readStats(stats, ctx, report);
+		const itemStats = addUnlistedStats(readStats(stats, ctx, report), node);
 		const described = readEffects(body, source, sources.strings, ctx, report);
+		described.effects.push(...(ITEM_NOTES[source.name] ?? []));
 
 		items.push({
 			id,

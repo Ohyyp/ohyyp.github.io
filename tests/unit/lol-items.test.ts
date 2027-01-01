@@ -152,6 +152,16 @@ describe("mayhem item builder", () => {
 		]);
 	});
 
+	it("adds stats and effects the official description leaves out", () => {
+		const sources = createSources("");
+		sources.items[1].name = "金铲铲";
+		sources.bin["Items/1"].percentBaseMPRegenMod = 1;
+		const { items } = buildSnapshot(sources);
+		expect(items[0].stats).toEqual({ ad: 40, manaRegen: 100 });
+		expect(items[0].effects.map(lineText).join()).toContain("35%（远程）");
+		expect(items[0].traits).toEqual(["rangeSplit"]);
+	});
+
 	it("separates components that build into nothing in the mode", () => {
 		const sources = createSources("");
 		const list = sources.map.list.mItems as string[];
