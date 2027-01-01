@@ -266,6 +266,7 @@ export function buildSnapshot(
 		items.push({
 			id,
 			name: source.name,
+			english: sources.englishNames[id] ?? "",
 			search: readSearchTerms(id, source, sources),
 			tier: readTier(source, node, itemStats),
 			total: source.gold.total,

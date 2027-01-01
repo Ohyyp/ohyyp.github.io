@@ -17,6 +17,7 @@ export type LolLine = LolRun[];
 export interface LolItem {
 	id: number;
 	name: string;
+	english: string;
 	search: string;
 	tier: LolTier;
 	total: number;

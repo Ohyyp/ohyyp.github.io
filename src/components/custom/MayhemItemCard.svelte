@@ -1,6 +1,7 @@
 <script lang="ts">
 import type { LolItem } from "@/types/lol-items";
 import { STAT_LABELS, TIER_LABELS } from "@/utils/lol-items/filter";
+import { wikiUrl } from "@/utils/lol-items/wiki";
 
 interface Props {
 	item: LolItem;
@@ -39,13 +40,15 @@ const recipes = $derived(
 </script>
 
 <article class="flex flex-col gap-3 rounded-2xl border border-slate-200/80 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900">
-	<header class="flex items-center gap-3">
-		<img src={iconUrl(item.id)} alt="" width="48" height="48" loading="lazy" class="h-12 w-12 shrink-0 rounded-lg bg-slate-200 dark:bg-zinc-800" />
-		<div class="min-w-0 flex-1">
-			<h2 class="font-bold leading-snug">{item.name}</h2>
-			<p class="text-xs text-slate-500 dark:text-zinc-400">{TIER_LABELS[item.tier]}</p>
-		</div>
-		<p class="shrink-0 self-start font-bold tabular-nums text-amber-700 dark:text-amber-300">{item.total}</p>
+	<header>
+		<a href={wikiUrl(item.english)} target="_blank" rel="noopener noreferrer" title="在 LoL Wiki 查看" class="group flex items-center gap-3 rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
+			<img src={iconUrl(item.id)} alt="" width="48" height="48" loading="lazy" class="h-12 w-12 shrink-0 rounded-lg bg-slate-200 transition group-hover:opacity-75 dark:bg-zinc-800" />
+			<div class="min-w-0 flex-1">
+				<h2 class="font-bold leading-snug underline-offset-4 group-hover:underline">{item.name}</h2>
+				<p class="text-xs text-slate-500 dark:text-zinc-400">{TIER_LABELS[item.tier]}</p>
+			</div>
+			<p class="shrink-0 self-start font-bold tabular-nums text-amber-700 dark:text-amber-300">{item.total}</p>
+		</a>
 	</header>
 
 	{#if stats.length > 0}

@@ -8,10 +8,12 @@ import { type ItemCriteria, selectItems } from "@/utils/lol-items/filter";
 import { OutdatedItemsComponent } from "@/utils/lol-items/outdated-list";
 import { readSeries } from "@/utils/lol-items/series";
 import { lineText } from "@/utils/lol-items/tooltip";
+import { wikiUrl } from "@/utils/lol-items/wiki";
 
 function createItem(item: Partial<LolItem> & { name: string }): LolItem {
 	return {
 		id: item.total ?? 0,
+		english: "",
 		search: item.name,
 		tier: "fighter",
 		total: 0,
@@ -225,6 +227,23 @@ describe("item series", () => {
 			"grievous",
 		]);
 		expect(readSeries(["Items/ItemGroups/Default"], "")).toEqual([]);
+	});
+});
+
+describe("wiki links", () => {
+	it.each([
+		["Trinity Force", "Trinity_Force"],
+		["Jak'Sho, The Protean", "Jak'Sho%2C_The_Protean"],
+		["Blade of The Ruined King", "Blade_of_the_Ruined_King"],
+	])("links %s to its page", (name, page) => {
+		expect(wikiUrl(name)).toBe(
+			`https://wiki.leagueoflegends.com/en-us/${page}`,
+		);
+	});
+
+	it("has an English name for every item", () => {
+		const unnamed = snapshot.items.filter((item) => !item.english);
+		expect(unnamed.map((item) => item.name)).toEqual([]);
 	});
 });
 
