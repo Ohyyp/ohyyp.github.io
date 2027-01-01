@@ -4,6 +4,7 @@ import rawSnapshot from "@/data/mayhem-items.json";
 import type { LolItem, LolItemSnapshot, LolTier } from "@/types/lol-items";
 import {
 	matchItems,
+	SERIES_LABELS,
 	STAT_FILTER_GROUPS,
 	selectItems,
 	TIER_LABELS,
@@ -24,30 +25,46 @@ const filterGroups = [
 		kind: "trait" as const,
 		filters: Object.entries(TRAIT_LABELS).map(([id, label]) => ({ id, label })),
 	},
+	{
+		label: "系列",
+		kind: "series" as const,
+		filters: Object.entries(SERIES_LABELS).map(([id, label]) => ({
+			id,
+			label,
+		})),
+	},
 ];
 
 let query = $state("");
 let tiers = $state<LolTier[]>([]);
 let stats = $state<string[]>([]);
 let traits = $state<string[]>([]);
+let series = $state<string[]>([]);
 let sortKey = $state("total");
 let descending = $state(true);
 let showEffects = $state(true);
 let isDark = $state(false);
 
-const matched = $derived(matchItems(snapshot.items, { query, stats, traits }));
+const matched = $derived(
+	matchItems(snapshot.items, { query, stats, traits, series }),
+);
 const visible = $derived(
 	selectItems(snapshot.items, {
 		query,
 		tiers,
 		stats,
 		traits,
+		series,
 		sortKey,
 		descending,
 	}),
 );
 const hasFilters = $derived(
-	query !== "" || tiers.length > 0 || stats.length > 0 || traits.length > 0,
+	query !== "" ||
+		tiers.length > 0 ||
+		stats.length > 0 ||
+		traits.length > 0 ||
+		series.length > 0,
 );
 
 const buttonClass =
@@ -62,8 +79,11 @@ function toggled<T extends string>(list: T[], id: T): T[] {
 		: [...list, id];
 }
 
-function toggleFilter(kind: "stat" | "trait", id: string) {
+const selected = $derived({ stat: stats, trait: traits, series });
+
+function toggleFilter(kind: keyof typeof selected, id: string) {
 	if (kind === "stat") stats = toggled(stats, id);
+	else if (kind === "series") series = toggled(series, id);
 	else traits = toggled(traits, id);
 }
 
@@ -72,6 +92,7 @@ function clearFilters() {
 	tiers = [];
 	stats = [];
 	traits = [];
+	series = [];
 }
 
 function pick(item: LolItem) {
@@ -149,7 +170,7 @@ onMount(() => {
 				<span class="w-10 shrink-0 text-sm font-semibold sm:pt-1.5">{group.label}</span>
 				<div class="flex flex-wrap gap-2">
 					{#each group.filters as filter (filter.id)}
-						{@const active = (group.kind === "stat" ? stats : traits).includes(filter.id)}
+						{@const active = selected[group.kind].includes(filter.id)}
 						<button type="button" aria-pressed={active} onclick={() => toggleFilter(group.kind, filter.id)} class={[buttonClass, active ? activeClass : idleClass]}>{filter.label}</button>
 					{/each}
 				</div>

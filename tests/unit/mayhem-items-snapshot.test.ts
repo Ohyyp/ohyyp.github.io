@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 import rawSnapshot from "@/data/mayhem-items.json";
 import type { LolItemSnapshot } from "@/types/lol-items";
-import { STAT_LABELS, TRAIT_LABELS } from "@/utils/lol-items/filter";
+import {
+	SERIES_LABELS,
+	STAT_LABELS,
+	TRAIT_LABELS,
+} from "@/utils/lol-items/filter";
 import { lineText } from "@/utils/lol-items/tooltip";
 
 const snapshot = rawSnapshot as unknown as LolItemSnapshot;
@@ -19,6 +23,9 @@ describe("mayhem item snapshot", () => {
 			}
 			for (const trait of item.traits) {
 				expect(TRAIT_LABELS[trait], `${item.name} ${trait}`).toBeDefined();
+			}
+			for (const id of item.series) {
+				expect(SERIES_LABELS[id], `${item.name} ${id}`).toBeDefined();
 			}
 			expect([...item.from, ...item.into].every((id) => ids.has(id))).toBe(
 				true,

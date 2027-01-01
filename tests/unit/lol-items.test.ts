@@ -4,6 +4,7 @@ import { buildSnapshot, type ItemSources } from "@/utils/lol-items/build";
 import { hashName } from "@/utils/lol-items/calc";
 import { classifyLegendary } from "@/utils/lol-items/classify";
 import { type ItemCriteria, selectItems } from "@/utils/lol-items/filter";
+import { readSeries } from "@/utils/lol-items/series";
 import { lineText } from "@/utils/lol-items/tooltip";
 
 function createItem(item: Partial<LolItem> & { name: string }): LolItem {
@@ -15,6 +16,7 @@ function createItem(item: Partial<LolItem> & { name: string }): LolItem {
 		sell: 0,
 		stats: {},
 		traits: [],
+		series: [],
 		from: [],
 		into: [],
 		effects: [],
@@ -34,12 +36,14 @@ const sampleItems = [
 		search: "重伤弓;mortal reminder;zsg",
 		total: 3000,
 		stats: { ad: 35 },
-		traits: ["grievous"],
+		traits: ["slow"],
+		series: ["grievous", "lastWhisper"],
 		effects: [["施加", ["keyword", "40% 重伤"]]],
 	}),
 	createItem({
 		name: "吸血刀",
 		total: 2800,
+		series: ["lifeline"],
 		stats: { ad: 60, moveSpeedPct: 4 },
 	}),
 ];
@@ -49,6 +53,7 @@ const baseCriteria: ItemCriteria = {
 	tiers: [],
 	stats: [],
 	traits: [],
+	series: [],
 	sortKey: "total",
 	descending: true,
 };
@@ -189,6 +194,19 @@ describe("mayhem item builder", () => {
 	});
 });
 
+describe("item series", () => {
+	it("reads game item groups by name or hash and effects by text", () => {
+		const lifeline = "Items/ItemGroups/LifelineItems";
+		expect(readSeries([lifeline], "")).toEqual(["lifeline"]);
+		expect(readSeries([hashName(lifeline)], "")).toEqual(["lifeline"]);
+		expect(readSeries(["{8b55a7b3}"], "施加重伤")).toEqual([
+			"spellblade",
+			"grievous",
+		]);
+		expect(readSeries(["Items/ItemGroups/Default"], "")).toEqual([]);
+	});
+});
+
 describe("legendary item roles", () => {
 	it.each([
 		["强力盾弓", { ad: 55, crit: 25 }, "marksman"],
@@ -212,10 +230,19 @@ describe("legendary item roles", () => {
 describe("mayhem item filters", () => {
 	it("combines stat, trait, and tier filters", () => {
 		expect(names({ stats: ["ad"] })).toEqual(["重伤弓", "吸血刀"]);
-		expect(names({ stats: ["ad"], traits: ["grievous"] })).toEqual(["重伤弓"]);
+		expect(names({ stats: ["ad"], traits: ["slow"] })).toEqual(["重伤弓"]);
 		expect(names({ stats: ["ad", "ap"] })).toEqual([]);
 		expect(names({ tiers: ["boots"] })).toEqual(["法师鞋"]);
 		expect(names({ tiers: ["boots", "fighter"] })).toHaveLength(3);
+	});
+
+	it("shows items from any selected series", () => {
+		expect(names({ series: ["lastWhisper"] })).toEqual(["重伤弓"]);
+		expect(names({ series: ["lastWhisper", "lifeline"] })).toEqual([
+			"重伤弓",
+			"吸血刀",
+		]);
+		expect(names({ series: ["tear"] })).toEqual([]);
 	});
 
 	it("matches either flat or percent movement speed", () => {

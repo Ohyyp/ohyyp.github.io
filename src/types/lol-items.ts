@@ -23,6 +23,7 @@ export interface LolItem {
 	sell: number;
 	stats: Record<string, number>;
 	traits: string[];
+	series: string[];
 	from: number[];
 	into: number[];
 	effects: LolLine[];

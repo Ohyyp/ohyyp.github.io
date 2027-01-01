@@ -11,6 +11,7 @@ import {
 	withHashedKeys,
 } from "./calc.ts";
 import { classifyLegendary } from "./classify.ts";
+import { readSeries } from "./series.ts";
 import {
 	expandTemplate,
 	lineText,
@@ -73,12 +74,7 @@ const TRAIT_NOISE =
 
 const TRAITS: [string, RegExp][] = [
 	["onHit", /攻击特效/],
-	["energized", /盈能/],
-	["spellblade", /咒刃/],
-	["lifeline", /救主灵刃/],
-	["grievous", /重伤/],
 	["shield", /(?<!法术)护盾/],
-	["spellShield", /法术护盾/],
 	["heal", /治疗|回复[^。\n]*生命值/],
 	["slow", /减速/],
 	["execute", /处决/],
@@ -258,6 +254,10 @@ export function buildSnapshot(
 			sell: source.gold.sell,
 			stats: itemStats,
 			traits: readTraits(body, described.effects),
+			series: readSeries(
+				(node.mItemGroups ?? []) as string[],
+				described.effects.map(lineText).join("\n"),
+			),
 			from: (source.from ?? []).map(Number),
 			into: (source.into ?? []).map(Number),
 			...described,

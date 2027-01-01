@@ -14,6 +14,7 @@ export interface ItemCriteria {
 	tiers: LolTier[];
 	stats: string[];
 	traits: string[];
+	series: string[];
 	sortKey: SortKey;
 	descending: boolean;
 }
@@ -107,15 +108,23 @@ export const STAT_FILTER_GROUPS: { label: string; filters: StatFilter[] }[] = [
 export const TRAIT_LABELS: Record<string, string> = {
 	active: "主动",
 	onHit: "攻击特效",
-	spellblade: "咒刃",
-	energized: "盈能",
-	lifeline: "救主灵刃",
 	shield: "护盾",
-	spellShield: "法术护盾",
 	heal: "治疗",
-	grievous: "重伤",
 	slow: "减速",
 	execute: "处决",
+};
+
+export const SERIES_LABELS: Record<string, string> = {
+	spellblade: "耀光",
+	lifeline: "救主灵刃",
+	tear: "女神泪",
+	lastWhisper: "最后的轻语",
+	voidPen: "虚空穿透",
+	immolate: "献祭",
+	hydra: "九头蛇",
+	spellShield: "法术护盾",
+	energized: "盈能（可同出）",
+	grievous: "重伤（可同出）",
 };
 
 const FILTERS_BY_ID = new Map(
@@ -151,6 +160,8 @@ export function matchItems(
 			isShown(item, criteria.query) &&
 			criteria.stats.every((id) => statValue(item, id) > 0) &&
 			criteria.traits.every((trait) => item.traits.includes(trait)) &&
+			(criteria.series.length === 0 ||
+				criteria.series.some((id) => item.series.includes(id))) &&
 			matchesQuery(item, criteria.query),
 	);
 }
