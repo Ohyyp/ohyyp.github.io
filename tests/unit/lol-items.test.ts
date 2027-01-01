@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { LolItem } from "@/types/lol-items";
 import { buildSnapshot, type ItemSources } from "@/utils/lol-items/build";
 import { hashName } from "@/utils/lol-items/calc";
+import { classifyLegendary } from "@/utils/lol-items/classify";
 import { type ItemCriteria, selectItems } from "@/utils/lol-items/filter";
 import { lineText } from "@/utils/lol-items/tooltip";
 
@@ -9,7 +10,7 @@ function createItem(item: Partial<LolItem> & { name: string }): LolItem {
 	return {
 		id: item.total ?? 0,
 		search: item.name,
-		tier: "legendary",
+		tier: "fighter",
 		total: 0,
 		sell: 0,
 		stats: {},
@@ -163,7 +164,7 @@ describe("mayhem item builder", () => {
 
 		const { items } = buildSnapshot(sources);
 		expect(items.map((item) => item.tier)).toEqual([
-			"legendary",
+			"fighter",
 			"starter",
 			"basic",
 			"boots",
@@ -185,6 +186,26 @@ describe("mayhem item builder", () => {
 		expect(items[0].approximate).toBe(true);
 		expect(items[0].effects.map(lineText)).toEqual(["简略"]);
 		expect(warnings).toHaveLength(1);
+	});
+});
+
+describe("legendary item roles", () => {
+	it.each([
+		["强力盾弓", { ad: 55, crit: 25 }, "marksman"],
+		["不朽盾弓", { ad: 55, crit: 25 }, "outdated"],
+		["育恩塔尔荒野箭", { ad: 50, attackSpeed: 45 }, "marksman"],
+		["斯塔缇克电刃", { ad: 45, ap: 45 }, "fighter"],
+		["炽热香炉", { ap: 45, manaRegen: 125 }, "enchanter"],
+		["花晓之剑", { ap: 45, healPower: 12 }, "enchanter"],
+		["毁坏仪式", { ap: 55, crit: 25 }, "marksman"],
+		["收集者", { ad: 50, lethality: 10, crit: 25 }, "marksman"],
+		["狂妄", { ad: 55, lethality: 18 }, "assassin"],
+		["纳什之牙", { ap: 80, attackSpeed: 50 }, "mage"],
+		["海克斯科技枪刃", { ad: 40, ap: 80 }, "mage"],
+		["三相之力", { ad: 36, hp: 333 }, "fighter"],
+		["心之钢", { hp: 900 }, "tank"],
+	])("classifies %s", (name, stats, role) => {
+		expect(classifyLegendary(name, stats)).toBe(role);
 	});
 });
 

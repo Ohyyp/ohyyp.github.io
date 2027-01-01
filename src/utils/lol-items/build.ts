@@ -10,6 +10,7 @@ import {
 	UnresolvedError,
 	withHashedKeys,
 } from "./calc.ts";
+import { classifyLegendary } from "./classify.ts";
 import {
 	expandTemplate,
 	lineText,
@@ -163,11 +164,15 @@ function readStats(
 	return stats;
 }
 
-function readTier(item: DataDragonItem, node: BinNode): LolTier {
+function readTier(
+	item: DataDragonItem,
+	node: BinNode,
+	stats: Record<string, number>,
+): LolTier {
 	if (item.tags?.includes("Boots")) return "boots";
 	if (item.tags?.includes("Consumable")) return "consumable";
 	if (node.epicness === 7) return "prismatic";
-	if (node.epicness === 5) return "legendary";
+	if (node.epicness === 5) return classifyLegendary(item.name, stats);
 	return node.epicness === 4 ? "epic" : "basic";
 }
 
@@ -241,16 +246,17 @@ export function buildSnapshot(
 		if (!template) report("no template");
 		const { stats, body } = readSections(template ?? "");
 		const ctx = createContext(node);
+		const itemStats = readStats(stats, ctx, report);
 		const described = readEffects(body, source, sources.strings, ctx, report);
 
 		items.push({
 			id,
 			name: source.name,
 			search: readSearchTerms(id, source, sources),
-			tier: readTier(source, node),
+			tier: readTier(source, node, itemStats),
 			total: source.gold.total,
 			sell: source.gold.sell,
-			stats: readStats(stats, ctx, report),
+			stats: itemStats,
 			traits: readTraits(body, described.effects),
 			from: (source.from ?? []).map(Number),
 			into: (source.into ?? []).map(Number),

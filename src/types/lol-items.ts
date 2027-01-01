@@ -1,11 +1,14 @@
+export type LolRole =
+	| "marksman"
+	| "mage"
+	| "enchanter"
+	| "assassin"
+	| "fighter"
+	| "tank"
+	| "outdated";
+
 export type LolTier =
-	| "legendary"
-	| "epic"
-	| "basic"
-	| "boots"
-	| "starter"
-	| "consumable"
-	| "prismatic";
+	LolRole | "epic" | "basic" | "boots" | "starter" | "consumable" | "prismatic";
 
 export type LolRun = string | [tone: string, text: string];
 

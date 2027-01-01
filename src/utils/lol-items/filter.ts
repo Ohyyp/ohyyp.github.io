@@ -19,13 +19,19 @@ export interface ItemCriteria {
 }
 
 export const TIER_LABELS: Record<LolTier, string> = {
-	legendary: "传说",
+	marksman: "射手",
+	mage: "法师",
+	enchanter: "软辅",
+	assassin: "刺客",
+	fighter: "战士",
+	tank: "坦克",
 	prismatic: "棱彩",
 	boots: "鞋子",
 	starter: "出门装",
 	epic: "史诗",
 	basic: "基础",
 	consumable: "消耗品",
+	outdated: "不出",
 };
 
 export const STAT_LABELS: Record<string, { label: string; unit?: "%" }> = {

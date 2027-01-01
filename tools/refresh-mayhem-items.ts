@@ -1,5 +1,9 @@
 import fs from "node:fs/promises";
 import { buildSnapshot } from "../src/utils/lol-items/build.ts";
+import {
+	ASSIGNED_ROLES,
+	OUTDATED_ITEMS,
+} from "../src/utils/lol-items/classify.ts";
 
 const DATA_DRAGON = "https://ddragon.leagueoflegends.com";
 const COMMUNITY_DRAGON = "https://raw.communitydragon.org";
@@ -42,6 +46,12 @@ const snapshot = buildSnapshot(
 	(message) => console.warn(`! ${message}`),
 );
 await fs.writeFile(OUTPUT, `${JSON.stringify(snapshot)}\n`);
+
+const names = new Set(snapshot.items.map((item) => item.name));
+for (const name of [...OUTDATED_ITEMS, ...Object.keys(ASSIGNED_ROLES)]) {
+	if (!names.has(name))
+		console.warn(`! ${name}: classified but not in the pool`);
+}
 
 const approximate = snapshot.items.filter((item) => item.approximate).length;
 console.log(`Saved ${snapshot.items.length} items, ${approximate} approximate`);
