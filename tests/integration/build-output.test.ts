@@ -146,7 +146,7 @@ describe("built dist/ integration checks", () => {
 		expect(zhHome).not.toContain(
 			"document.addEventListener('DOMContentLoaded', loadPagefind)",
 		);
-		expect(zhHome).toContain("CC BY-SA 4.0");
+		expect(zhHome).toContain("CC BY-NC-SA 4.0");
 		expect(zhHome).not.toContain("All Rights Reserved.");
 
 		expect(zhHome).toContain("hidden lg:flex");

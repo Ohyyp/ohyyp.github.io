@@ -106,8 +106,8 @@ export const postFeatureConfig: PostFeatureConfig = {
 
 export const licenseConfig: LicenseConfig = {
 	enable: true,
-	name: "CC BY-SA 4.0",
-	url: "https://creativecommons.org/licenses/by-sa/4.0/",
+	name: "CC BY-NC-SA 4.0",
+	url: "https://creativecommons.org/licenses/by-nc-sa/4.0/",
 };
 
 export const expressiveCodeConfig: ExpressiveCodeConfig = {

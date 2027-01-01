@@ -40,5 +40,6 @@ Pull requests to `main` run `.github/workflows/ci.yml` (`lint:ci`, `check`, unit
 ## License & Attribution
 
 - Code is licensed under the [GNU General Public License v3.0](./LICENSE).
-- Original posts and page text are licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) (`licenseConfig` in `src/config.ts`). Third-party images and data keep their own terms.
-- Built upon [Fuwari](https://github.com/saicaca/fuwari) by `saicaca` (MIT License; see [THIRD_PARTY_LICENSES.md](./THIRD_PARTY_LICENSES.md)).
+- Original posts and page text are licensed under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) (`licenseConfig` in `src/config.ts`).
+- Third-party code, images, and data keep their own terms, listed in [THIRD_PARTY_LICENSES.md](./THIRD_PARTY_LICENSES.md).
+- Built upon [Fuwari](https://github.com/saicaca/fuwari) by `saicaca` (MIT License).
