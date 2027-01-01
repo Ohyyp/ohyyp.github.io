@@ -1,0 +1,10 @@
+overrides:
+  "@swup/plugin@3>microbundle": "-"
+  "@tailwindcss/typography>postcss-selector-parser": ^6.1.6
+  "micromark-extension-math>katex": ^0.19.6
+  "rehype-katex>katex": ^0.19.6
+  "stylus>glob": ^15.0.14
+  "svgo>css-select": ^7.0.0
+  "svgo>css-what": ^8.1.0
+  "css-select>domutils": ^4.1.0
+  "css-select>css-what": ^8.1.0
