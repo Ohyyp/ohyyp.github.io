@@ -20,7 +20,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Check portfolio secrets
         if: inputs.upload_pages
@@ -36,14 +36,14 @@ jobs:
 
       - name: Checkout portfolio CLI
         if: steps.portfolio_secrets.outputs.enabled == 'true'
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: Ohyyp/portfolio
           path: .portfolio-cli
 
       - name: Setup uv for portfolio refresh
         if: steps.portfolio_secrets.outputs.enabled == 'true'
-        uses: astral-sh/setup-uv@v10.0.1
+        uses: astral-sh/setup-uv@v10.4.2
 
       - name: Refresh portfolio snapshot from secrets
         if: steps.portfolio_secrets.outputs.enabled == 'true'
@@ -62,16 +62,29 @@ jobs:
           uv run --project .portfolio-cli --no-sync portfolio-allocator --shareable --current "$tmp_dir/config.toml" > src/data/portfolio.json
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@v6
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 24
           cache: pnpm
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+
+      - name: Refresh Mayhem item snapshot
+        if: inputs.upload_pages
+        continue-on-error: true
+        timeout-minutes: 5
+        run: |
+          if ! { pnpm run refresh:mayhem-items && pnpm exec vitest run tests/unit/mayhem-items-snapshot.test.ts; }; then
+            git checkout -- src/data/mayhem-items.json
+            echo "::warning::Mayhem item refresh failed; deploying the committed snapshot"
+          fi
+
+      - name: Lint and format check
+        run: pnpm run lint:ci
 
       - name: Type and Astro check
         run: pnpm run check
@@ -90,10 +103,10 @@ jobs:
 
       - name: Setup Pages
         if: inputs.upload_pages
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@v6
 
       - name: Upload artifact
         if: inputs.upload_pages
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: dist
