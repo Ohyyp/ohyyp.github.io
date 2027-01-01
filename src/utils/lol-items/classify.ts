@@ -22,12 +22,15 @@ export const OUTDATED_ITEMS = [
 	"阿塔玛的清算",
 	"视界专注",
 	"星界驱驰",
+	"斯特拉克的挑战护手",
+	"纳沃利烁刃",
+	"幽魂弯刀",
+	"黑色切割者",
 ];
 
 export const ASSIGNED_ROLES: Record<string, LolRole> = {
 	育恩塔尔荒野箭: "marksman",
 	斯塔缇克电刃: "fighter",
-	斯特拉克的挑战护手: "fighter",
 };
 
 export function classifyLegendary(

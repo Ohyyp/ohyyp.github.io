@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
+import snapshot from "@/data/mayhem-items.json";
 import type { LolItem } from "@/types/lol-items";
 import { buildSnapshot, type ItemSources } from "@/utils/lol-items/build";
 import { hashName } from "@/utils/lol-items/calc";
-import { classifyLegendary } from "@/utils/lol-items/classify";
+import { classifyLegendary, OUTDATED_ITEMS } from "@/utils/lol-items/classify";
 import { type ItemCriteria, selectItems } from "@/utils/lol-items/filter";
+import { OutdatedItemsComponent } from "@/utils/lol-items/outdated-list";
 import { readSeries } from "@/utils/lol-items/series";
 import { lineText } from "@/utils/lol-items/tooltip";
 
@@ -211,6 +213,7 @@ describe("legendary item roles", () => {
 	it.each([
 		["强力盾弓", { ad: 55, crit: 25 }, "marksman"],
 		["不朽盾弓", { ad: 55, crit: 25 }, "outdated"],
+		["黑色切割者", { ad: 40, hp: 400 }, "outdated"],
 		["育恩塔尔荒野箭", { ad: 50, attackSpeed: 45 }, "marksman"],
 		["斯塔缇克电刃", { ad: 45, ap: 45 }, "fighter"],
 		["炽热香炉", { ap: 45, manaRegen: 125 }, "enchanter"],
@@ -224,6 +227,19 @@ describe("legendary item roles", () => {
 		["心之钢", { hp: 900 }, "tank"],
 	])("classifies %s", (name, stats, role) => {
 		expect(classifyLegendary(name, stats)).toBe(role);
+	});
+});
+
+describe("not-recommended list", () => {
+	it("keeps the snapshot and the post list in step with one source", () => {
+		const mismatched = snapshot.items.filter(
+			(item) =>
+				(item.tier === "outdated") !== OUTDATED_ITEMS.includes(item.name),
+		);
+		expect(mismatched.map((item) => item.name)).toEqual([]);
+		expect(OutdatedItemsComponent()).toMatchObject({
+			children: [{ value: OUTDATED_ITEMS.join("、") }],
+		});
 	});
 });
 
