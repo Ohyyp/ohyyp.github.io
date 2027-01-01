@@ -12,15 +12,8 @@ import {
 } from "@/utils/lol-items/filter";
 import MayhemItemCard from "./MayhemItemCard.svelte";
 
-interface Props {
-	defaultTier: LolTier | "all";
-}
-
-const { defaultTier }: Props = $props();
-
 const snapshot = rawSnapshot as unknown as LolItemSnapshot;
 const byId = new Map(snapshot.items.map((item) => [item.id, item]));
-const tiers: (LolTier | "all")[] = ["all", ...VISIBLE_TIERS];
 const shownCount = snapshot.items.filter((item) =>
 	VISIBLE_TIERS.includes(item.tier),
 ).length;
@@ -34,7 +27,7 @@ const filterGroups = [
 ];
 
 let query = $state("");
-let tier = $state<LolTier | "all">(defaultTier);
+let tiers = $state<LolTier[]>([]);
 let stats = $state<string[]>([]);
 let traits = $state<string[]>([]);
 let sortKey = $state("total");
@@ -46,7 +39,7 @@ const matched = $derived(matchItems(snapshot.items, { query, stats, traits }));
 const visible = $derived(
 	selectItems(snapshot.items, {
 		query,
-		tier,
+		tiers,
 		stats,
 		traits,
 		sortKey,
@@ -54,7 +47,7 @@ const visible = $derived(
 	}),
 );
 const hasFilters = $derived(
-	query !== "" || stats.length > 0 || traits.length > 0,
+	query !== "" || tiers.length > 0 || stats.length > 0 || traits.length > 0,
 );
 
 const buttonClass =
@@ -63,7 +56,7 @@ const idleClass =
 	"border-slate-200 bg-white hover:bg-slate-100 dark:border-zinc-700 dark:bg-zinc-900 dark:hover:bg-zinc-800";
 const activeClass = "border-blue-600 bg-blue-600 text-white";
 
-function toggled(list: string[], id: string): string[] {
+function toggled<T extends string>(list: T[], id: T): T[] {
 	return list.includes(id)
 		? list.filter((entry) => entry !== id)
 		: [...list, id];
@@ -76,6 +69,7 @@ function toggleFilter(kind: "stat" | "trait", id: string) {
 
 function clearFilters() {
 	query = "";
+	tiers = [];
 	stats = [];
 	traits = [];
 }
@@ -83,7 +77,6 @@ function clearFilters() {
 function pick(item: LolItem) {
 	clearFilters();
 	query = item.name;
-	tier = "all";
 	window.scrollTo({ top: 0 });
 }
 
@@ -138,6 +131,19 @@ onMount(() => {
 			</div>
 		</div>
 
+		<div role="group" aria-label="装备类别" class="flex flex-col gap-2 sm:flex-row sm:items-start">
+			<span class="w-10 shrink-0 text-sm font-semibold sm:pt-1.5">类别</span>
+			<div class="flex flex-wrap gap-2">
+				{#each VISIBLE_TIERS as id (id)}
+					{@const active = tiers.includes(id)}
+					<button type="button" aria-pressed={active} onclick={() => (tiers = toggled(tiers, id))} class={[buttonClass, active ? activeClass : idleClass]}>
+						{TIER_LABELS[id]}
+						<span class="tabular-nums opacity-75">{matched.filter((item) => item.tier === id).length}</span>
+					</button>
+				{/each}
+			</div>
+		</div>
+
 		{#each filterGroups as group (group.label)}
 			<div class="flex flex-col gap-2 sm:flex-row sm:items-start">
 				<span class="w-10 shrink-0 text-sm font-semibold sm:pt-1.5">{group.label}</span>
@@ -152,14 +158,7 @@ onMount(() => {
 	</section>
 
 	<div class="flex flex-wrap items-center justify-between gap-3">
-		<div role="group" aria-label="装备类别" class="flex flex-wrap gap-2">
-			{#each tiers as id (id)}
-				<button type="button" aria-pressed={tier === id} onclick={() => (tier = id)} class={[buttonClass, tier === id ? activeClass : idleClass]}>
-					{id === "all" ? "全部" : TIER_LABELS[id]}
-					<span class="tabular-nums opacity-75">{id === "all" ? matched.length : matched.filter((item) => item.tier === id).length}</span>
-				</button>
-			{/each}
-		</div>
+		<p class="text-sm font-medium tabular-nums" aria-live="polite">共 {visible.length} 件装备</p>
 		<div class="flex items-center gap-4 text-sm">
 			{#if hasFilters}
 				<button type="button" onclick={clearFilters} class="font-medium text-blue-700 underline-offset-4 hover:underline dark:text-blue-300">清除筛选</button>
@@ -167,8 +166,6 @@ onMount(() => {
 			<label class="flex cursor-pointer items-center gap-2"><input type="checkbox" bind:checked={showEffects} class="h-4 w-4 accent-blue-600" />显示效果</label>
 		</div>
 	</div>
-
-	<p class="sr-only" aria-live="polite">共 {visible.length} 件装备</p>
 
 	{#if visible.length > 0}
 		<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -179,8 +176,8 @@ onMount(() => {
 	{:else}
 		<div class="rounded-2xl border border-dashed border-slate-300 px-4 py-16 text-center text-slate-600 dark:border-zinc-700 dark:text-zinc-400">
 			{#if matched.length > 0}
-				<p>这个类别没有符合条件的装备，其他类别有 {matched.length} 件。</p>
-				<button type="button" onclick={() => (tier = "all")} class={[buttonClass, idleClass, "mt-4"]}>查看全部类别</button>
+				<p>所选类别没有符合条件的装备，其他类别有 {matched.length} 件。</p>
+				<button type="button" onclick={() => (tiers = [])} class={[buttonClass, idleClass, "mt-4"]}>查看全部类别</button>
 			{:else}
 				<p>没有同时满足这些条件的装备，试试去掉一个筛选。</p>
 			{/if}

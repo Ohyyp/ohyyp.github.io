@@ -11,7 +11,7 @@ export type SortKey = "total" | string;
 
 export interface ItemCriteria {
 	query: string;
-	tier: LolTier | "all";
+	tiers: LolTier[];
 	stats: string[];
 	traits: string[];
 	sortKey: SortKey;
@@ -144,7 +144,7 @@ function matchesQuery(item: LolItem, query: string): boolean {
 
 export function matchItems(
 	items: LolItem[],
-	criteria: Omit<ItemCriteria, "tier" | "sortKey" | "descending">,
+	criteria: Omit<ItemCriteria, "tiers" | "sortKey" | "descending">,
 ): LolItem[] {
 	return items.filter(
 		(item) =>
@@ -176,7 +176,7 @@ export function selectItems(
 	criteria: ItemCriteria,
 ): LolItem[] {
 	const matched = matchItems(items, criteria).filter(
-		(item) => criteria.tier === "all" || item.tier === criteria.tier,
+		(item) => criteria.tiers.length === 0 || criteria.tiers.includes(item.tier),
 	);
 	return sortItems(matched, criteria.sortKey, criteria.descending);
 }

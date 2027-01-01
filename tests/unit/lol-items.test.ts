@@ -46,7 +46,7 @@ const sampleItems = [
 
 const baseCriteria: ItemCriteria = {
 	query: "",
-	tier: "all",
+	tiers: [],
 	stats: [],
 	traits: [],
 	sortKey: "total",
@@ -214,7 +214,8 @@ describe("mayhem item filters", () => {
 		expect(names({ stats: ["ad"] })).toEqual(["重伤弓", "吸血刀"]);
 		expect(names({ stats: ["ad"], traits: ["grievous"] })).toEqual(["重伤弓"]);
 		expect(names({ stats: ["ad", "ap"] })).toEqual([]);
-		expect(names({ tier: "boots" })).toEqual(["法师鞋"]);
+		expect(names({ tiers: ["boots"] })).toEqual(["法师鞋"]);
+		expect(names({ tiers: ["boots", "fighter"] })).toHaveLength(3);
 	});
 
 	it("matches either flat or percent movement speed", () => {
