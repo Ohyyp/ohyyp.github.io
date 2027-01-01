@@ -4,10 +4,16 @@ import {
 	ASSIGNED_ROLES,
 	OUTDATED_ITEMS,
 } from "../src/utils/lol-items/classify.ts";
+import { buildWinRates } from "../src/utils/lol-items/win-rate.ts";
 
 const DATA_DRAGON = "https://ddragon.leagueoflegends.com";
 const COMMUNITY_DRAGON = "https://raw.communitydragon.org";
+const ARAMHEX = "https://raw.githubusercontent.com/czgreat/aramhex-data/HEAD";
 const OUTPUT = new URL("../src/data/mayhem-items.json", import.meta.url);
+const WIN_RATES = new URL(
+	"../src/data/mayhem-item-win-rates.json",
+	import.meta.url,
+);
 
 async function getJson(url: string) {
 	const response = await fetch(url);
@@ -55,3 +61,26 @@ for (const name of [...OUTDATED_ITEMS, ...Object.keys(ASSIGNED_ROLES)]) {
 
 const approximate = snapshot.items.filter((item) => item.approximate).length;
 console.log(`Saved ${snapshot.items.length} items, ${approximate} approximate`);
+
+try {
+	const latest = await getJson(`${ARAMHEX}/latest.json`);
+	if (!Number.isInteger(latest.seq) || !/^patches\/[\w./-]+$/.test(latest.path))
+		throw new Error("unexpected win rate index");
+	const base = `${ARAMHEX.replace("HEAD", `data-v${latest.seq}`)}/${latest.path}`;
+	const [holdings, totals] = await Promise.all([
+		getJson(`${base}/hero_item_holdings.json`),
+		getJson(`${base}/equipment_heroes.json`),
+	]);
+	const rates = buildWinRates(snapshot.items, holdings, totals);
+	const count = Object.keys(rates).length;
+	if (count < 50) throw new Error(`only ${count} win rates`);
+	const winRates = {
+		patch: latest.patch,
+		until: latest.snapshot_at.slice(0, 10),
+		rates,
+	};
+	await fs.writeFile(WIN_RATES, `${JSON.stringify(winRates)}\n`);
+	console.log(`Saved ${count} win rates for ${latest.patch}`);
+} catch (error) {
+	console.warn(`! win rates kept unchanged: ${error}`);
+}

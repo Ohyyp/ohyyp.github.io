@@ -1,7 +1,13 @@
 <script lang="ts">
 import { onMount } from "svelte";
+import rawWinRates from "@/data/mayhem-item-win-rates.json";
 import rawSnapshot from "@/data/mayhem-items.json";
-import type { LolItem, LolItemSnapshot, LolTier } from "@/types/lol-items";
+import type {
+	LolItem,
+	LolItemSnapshot,
+	LolTier,
+	LolWinRates,
+} from "@/types/lol-items";
 import {
 	matchItems,
 	SERIES_LABELS,
@@ -14,8 +20,13 @@ import {
 import MayhemItemCard from "./MayhemItemCard.svelte";
 
 const snapshot = rawSnapshot as unknown as LolItemSnapshot;
-const byId = new Map(snapshot.items.map((item) => [item.id, item]));
-const shownCount = snapshot.items.filter((item) =>
+const winRates: LolWinRates = rawWinRates;
+const items: LolItem[] = snapshot.items.map((item) => ({
+	...item,
+	winRate: winRates.rates[item.id],
+}));
+const byId = new Map(items.map((item) => [item.id, item]));
+const shownCount = items.filter((item) =>
 	VISIBLE_TIERS.includes(item.tier),
 ).length;
 const filterGroups = [
@@ -40,16 +51,14 @@ let tiers = $state<LolTier[]>([]);
 let stats = $state<string[]>([]);
 let traits = $state<string[]>([]);
 let series = $state<string[]>([]);
-let sortKey = $state("total");
+let sortKey = $state("winRate");
 let descending = $state(true);
 let showEffects = $state(true);
 let isDark = $state(false);
 
-const matched = $derived(
-	matchItems(snapshot.items, { query, stats, traits, series }),
-);
+const matched = $derived(matchItems(items, { query, stats, traits, series }));
 const visible = $derived(
-	selectItems(snapshot.items, {
+	selectItems(items, {
 		query,
 		tiers,
 		stats,
@@ -139,6 +148,7 @@ onMount(() => {
 			/>
 			<div class="flex gap-2">
 				<select bind:value={sortKey} aria-label="排序方式" class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900">
+					<option value="winRate">按胜率</option>
 					<option value="total">按价格</option>
 					{#each STAT_FILTER_GROUPS as group (group.label)}
 						<optgroup label={group.label}>
@@ -206,7 +216,8 @@ onMount(() => {
 	{/if}
 
 	<footer class="text-xs leading-relaxed text-slate-500 dark:text-zinc-400">
-		<p>数据来自 Riot Data Dragon 与 CommunityDragon。</p>
+		<p>胜率差：带这件装备的胜率减去同英雄的平均胜率。它受局势影响（后期装和棱彩装偏高，针对装偏低），只供参考；出门装和未完成的装备不显示。</p>
+		<p>装备数据来自 Riot Data Dragon 与 CommunityDragon；胜率由 <a href="https://github.com/czgreat/aramhex-data" target="_blank" rel="noopener noreferrer" class="underline underline-offset-2">AramHex</a> 的国服 {winRates.patch} 版本数据（截至 {winRates.until}）计算，<a href="https://creativecommons.org/licenses/by-nc/4.0/deed.zh-hans" target="_blank" rel="noopener noreferrer" class="underline underline-offset-2">CC BY-NC 4.0</a>。</p>
 		<p lang="en">海斗装备 was created under Riot Games' "Legal Jibber Jabber" policy using assets owned by Riot Games. Riot Games does not endorse or sponsor this project.</p>
 	</footer>
 </div>

@@ -79,7 +79,7 @@ jobs:
         timeout-minutes: 5
         run: |
           if ! { pnpm run refresh:mayhem-items && pnpm exec vitest run tests/unit/mayhem-items-snapshot.test.ts; }; then
-            git checkout -- src/data/mayhem-items.json
+            git checkout -- src/data/mayhem-items.json src/data/mayhem-item-win-rates.json
             echo "::warning::Mayhem item refresh failed; deploying the committed snapshot"
           fi
 

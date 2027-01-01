@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import winRates from "@/data/mayhem-item-win-rates.json";
 import rawSnapshot from "@/data/mayhem-items.json";
 import type { LolItemSnapshot } from "@/types/lol-items";
 import {
@@ -11,6 +12,14 @@ import { lineText } from "@/utils/lol-items/tooltip";
 const snapshot = rawSnapshot as unknown as LolItemSnapshot;
 
 describe("mayhem item snapshot", () => {
+	it("has plausible win rates", () => {
+		const rates = Object.values(winRates.rates);
+		expect(winRates.patch).toMatch(/^\d+\.\d+$/);
+		expect(winRates.until).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+		expect(rates.length).toBeGreaterThan(50);
+		expect(rates.every((rate) => Math.abs(rate) < 30)).toBe(true);
+	});
+
 	it("contains a complete, fully labelled item set without raw placeholders", () => {
 		expect(snapshot.version).toMatch(/^\d+\.\d+\.\d+$/);
 		expect(snapshot.items.length).toBeGreaterThan(150);
