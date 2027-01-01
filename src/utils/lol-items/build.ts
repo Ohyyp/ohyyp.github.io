@@ -78,6 +78,7 @@ const TRAITS: [string, RegExp][] = [
 	["heal", /治疗|回复[^。\n]*生命值/],
 	["slow", /减速/],
 	["execute", /处决/],
+	["rangeSplit", /（近战）|仅限近战|必须是远程/],
 ];
 
 function readTraits(template: string, effects: LolLine[]): string[] {

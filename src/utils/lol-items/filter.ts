@@ -112,6 +112,7 @@ export const TRAIT_LABELS: Record<string, string> = {
 	heal: "治疗",
 	slow: "减速",
 	execute: "处决",
+	rangeSplit: "远近不同",
 };
 
 export const SERIES_LABELS: Record<string, string> = {
@@ -123,8 +124,8 @@ export const SERIES_LABELS: Record<string, string> = {
 	immolate: "献祭",
 	hydra: "九头蛇",
 	spellShield: "法术护盾",
-	energized: "盈能（可同出）",
-	grievous: "重伤（可同出）",
+	energized: "盈能",
+	grievous: "重伤",
 };
 
 const FILTERS_BY_ID = new Map(

@@ -183,7 +183,16 @@ describe("mayhem item builder", () => {
 		expect(items[0].effects.map(lineText)).toEqual([
 			"造成(100–200（随等级） + 10% 法术强度)（近战）/ (50–100（随等级） + 5% 法术强度)（远程）伤害",
 		]);
+		expect(items[0].traits).toEqual(["rangeSplit"]);
 	});
+
+	it.each(["定身(仅限近战)敌人", "必须是远程英雄"])(
+		"marks items limited by attack range: %s",
+		(effect) => {
+			const { items } = buildSnapshot(createSources(effect));
+			expect(items[0].traits).toContain("rangeSplit");
+		},
+	);
 
 	it("falls back to the official summary when a calculation is unknown", () => {
 		const warnings: string[] = [];

@@ -26,6 +26,8 @@ export const OUTDATED_ITEMS = [
 	"纳沃利烁刃",
 	"幽魂弯刀",
 	"黑色切割者",
+	"女妖面纱",
+	"夜之锋刃",
 ];
 
 export const ASSIGNED_ROLES: Record<string, LolRole> = {
