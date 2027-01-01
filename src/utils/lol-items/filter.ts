@@ -34,6 +34,12 @@ export const TIER_LABELS: Record<LolTier, string> = {
 	outdated: "不出",
 };
 
+const HIDDEN_TIERS: LolTier[] = ["epic", "basic", "consumable"];
+
+export const VISIBLE_TIERS = (Object.keys(TIER_LABELS) as LolTier[]).filter(
+	(tier) => !HIDDEN_TIERS.includes(tier),
+);
+
 export const STAT_LABELS: Record<string, { label: string; unit?: "%" }> = {
 	ad: { label: "攻击力" },
 	ap: { label: "法术强度" },
@@ -124,6 +130,10 @@ export function statValue(item: LolItem, filterId: string): number {
 	return Math.max(0, ...keys.map((key) => item.stats[key] ?? 0));
 }
 
+function isShown(item: LolItem, query: string): boolean {
+	return VISIBLE_TIERS.includes(item.tier) || item.name === query.trim();
+}
+
 function matchesQuery(item: LolItem, query: string): boolean {
 	const words = query.toLowerCase().split(/\s+/).filter(Boolean);
 	if (words.length === 0) return true;
@@ -138,6 +148,7 @@ export function matchItems(
 ): LolItem[] {
 	return items.filter(
 		(item) =>
+			isShown(item, criteria.query) &&
 			criteria.stats.every((id) => statValue(item, id) > 0) &&
 			criteria.traits.every((trait) => item.traits.includes(trait)) &&
 			matchesQuery(item, criteria.query),

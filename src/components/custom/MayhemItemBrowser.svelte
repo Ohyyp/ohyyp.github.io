@@ -8,6 +8,7 @@ import {
 	selectItems,
 	TIER_LABELS,
 	TRAIT_LABELS,
+	VISIBLE_TIERS,
 } from "@/utils/lol-items/filter";
 import MayhemItemCard from "./MayhemItemCard.svelte";
 
@@ -19,10 +20,10 @@ const { defaultTier }: Props = $props();
 
 const snapshot = rawSnapshot as unknown as LolItemSnapshot;
 const byId = new Map(snapshot.items.map((item) => [item.id, item]));
-const tiers: (LolTier | "all")[] = [
-	"all",
-	...(Object.keys(TIER_LABELS) as LolTier[]),
-];
+const tiers: (LolTier | "all")[] = ["all", ...VISIBLE_TIERS];
+const shownCount = snapshot.items.filter((item) =>
+	VISIBLE_TIERS.includes(item.tier),
+).length;
 const filterGroups = [
 	...STAT_FILTER_GROUPS.map((group) => ({ ...group, kind: "stat" as const })),
 	{
@@ -108,7 +109,7 @@ onMount(() => {
 	<header class="flex flex-wrap items-center justify-between gap-4">
 		<div>
 			<h1 class="text-2xl font-bold tracking-tight sm:text-3xl">海斗装备</h1>
-			<p class="mt-1 text-sm text-slate-500 dark:text-zinc-400">海克斯大乱斗 · {snapshot.version.split(".").slice(0, 2).join(".")} 版本 · {snapshot.items.length} 件</p>
+			<p class="mt-1 text-sm text-slate-500 dark:text-zinc-400">海克斯大乱斗 · {snapshot.version.split(".").slice(0, 2).join(".")} 版本 · {shownCount} 件</p>
 		</div>
 		<button type="button" onclick={toggleTheme} class={[buttonClass, idleClass]}>{isDark ? "浅色模式" : "深色模式"}</button>
 	</header>

@@ -228,6 +228,20 @@ describe("mayhem item filters", () => {
 		expect(names({ query: "不存在" })).toEqual([]);
 	});
 
+	it("hides components and consumables unless searched by exact name", () => {
+		const hidden = [
+			createItem({ name: "长剑", tier: "basic" }),
+			createItem({ name: "耀光", tier: "epic" }),
+			createItem({ name: "生命药水", tier: "consumable" }),
+			createItem({ name: "守护者之刃", tier: "starter" }),
+		];
+		const shown = (query: string) =>
+			selectItems(hidden, { ...baseCriteria, query }).map((item) => item.name);
+		expect(shown("")).toEqual(["守护者之刃"]);
+		expect(shown("长")).toEqual([]);
+		expect(shown("长剑")).toEqual(["长剑"]);
+	});
+
 	it("sorts by price or stat in both directions", () => {
 		expect(names({})).toEqual(["重伤弓", "吸血刀", "法师鞋"]);
 		expect(names({ descending: false })[0]).toBe("法师鞋");
