@@ -1,5 +1,11 @@
 export type LolTier =
-	"legendary" | "epic" | "basic" | "boots" | "consumable" | "prismatic";
+	| "legendary"
+	| "epic"
+	| "basic"
+	| "boots"
+	| "starter"
+	| "consumable"
+	| "prismatic";
 
 export type LolRun = string | [tone: string, text: string];
 

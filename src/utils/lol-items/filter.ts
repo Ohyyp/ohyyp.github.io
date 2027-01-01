@@ -22,6 +22,7 @@ export const TIER_LABELS: Record<LolTier, string> = {
 	legendary: "传说",
 	prismatic: "棱彩",
 	boots: "鞋子",
+	starter: "出门装",
 	epic: "史诗",
 	basic: "基础",
 	consumable: "消耗品",

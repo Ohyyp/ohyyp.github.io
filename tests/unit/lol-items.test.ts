@@ -144,6 +144,32 @@ describe("mayhem item builder", () => {
 		]);
 	});
 
+	it("separates components that build into nothing in the mode", () => {
+		const sources = createSources("");
+		const list = sources.map.list.mItems as string[];
+		list.push("Items/2", "Items/3", "Items/4");
+		const { gold } = sources.items[1];
+		sources.items[2] = { name: "守护者", description: "", gold, into: ["9"] };
+		sources.items[3] = { name: "长剑", description: "", gold, into: ["1"] };
+		sources.items[4] = {
+			name: "鞋子",
+			description: "",
+			gold,
+			tags: ["Boots"],
+		};
+		sources.bin["Items/2"] = { epicness: 4 };
+		sources.bin["Items/3"] = { epicness: 1 };
+		sources.bin["Items/4"] = { epicness: 1 };
+
+		const { items } = buildSnapshot(sources);
+		expect(items.map((item) => item.tier)).toEqual([
+			"legendary",
+			"starter",
+			"basic",
+			"boots",
+		]);
+	});
+
 	it("renders level scaling, stat ratios, and ranged penalties", () => {
 		const { items } = buildSnapshot(createSources("造成@Damage@伤害"));
 		expect(items[0].effects.map(lineText)).toEqual([

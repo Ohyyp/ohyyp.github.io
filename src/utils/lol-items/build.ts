@@ -262,6 +262,8 @@ export function buildSnapshot(
 	for (const item of items) {
 		item.from = item.from.filter((id) => known.has(id));
 		item.into = item.into.filter((id) => known.has(id));
+		const isComponent = item.tier === "basic" || item.tier === "epic";
+		if (isComponent && item.into.length === 0) item.tier = "starter";
 	}
 	return { version: sources.version, items };
 }
