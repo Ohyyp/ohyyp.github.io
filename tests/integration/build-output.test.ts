@@ -3,8 +3,8 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { featurePagesConfig } from "@/config";
 import {
+	ALLOWED_AI_CRAWLERS,
 	BLOCKED_CRAWLERS,
-	CHINESE_AI_CRAWLERS,
 	SEARCH_ENGINES,
 } from "@/data/crawlers";
 
@@ -284,7 +284,7 @@ describe("built dist/ integration checks", () => {
 		for (const name of [...BLOCKED_CRAWLERS, "*"]) {
 			expect(rulesFor(name), name).toEqual(["Disallow: /"]);
 		}
-		for (const name of [...SEARCH_ENGINES, ...CHINESE_AI_CRAWLERS]) {
+		for (const name of [...SEARCH_ENGINES, ...ALLOWED_AI_CRAWLERS]) {
 			expect(rulesFor(name), name).toEqual(["Allow: /"]);
 			expect(
 				BLOCKED_CRAWLERS.filter((blocked) =>

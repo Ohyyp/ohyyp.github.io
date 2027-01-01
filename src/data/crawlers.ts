@@ -11,7 +11,7 @@ export const SEARCH_ENGINES = [
 	"SeznamBot",
 ];
 
-export const CHINESE_AI_CRAWLERS = [
+export const ALLOWED_AI_CRAWLERS = [
 	"Bytespider",
 	"ChatGLM-Spider",
 	"DeepSeekBot",

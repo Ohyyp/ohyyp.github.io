@@ -1,7 +1,7 @@
 import type { APIRoute } from "astro";
 import {
+	ALLOWED_AI_CRAWLERS,
 	BLOCKED_CRAWLERS,
-	CHINESE_AI_CRAWLERS,
 	SEARCH_ENGINES,
 } from "@/data/crawlers";
 
@@ -15,7 +15,7 @@ const robotsTxt = [
 		"Content-Signal: search=yes, ai-train=no",
 		"Allow: /",
 	]),
-	group(CHINESE_AI_CRAWLERS, [
+	group(ALLOWED_AI_CRAWLERS, [
 		"Content-Signal: search=yes, ai-input=yes, ai-train=yes",
 		"Allow: /",
 	]),
