@@ -1,10 +1,9 @@
 <script lang="ts">
 import { onMount } from "svelte";
-
+import type { Locale } from "@/types/config";
 import I18nKey from "../i18n/i18nKey";
 import { i18n } from "../i18n/translation";
 import { getLocalizedPath, getLocalizedPostUrl } from "../utils/i18n-utils";
-import type { Locale } from "@/types/config";
 
 export let lang: Locale = "zh_CN";
 export let tags: string[] = [];
@@ -15,7 +14,8 @@ const params = new URLSearchParams(window.location.search);
 tags = params.has("tag") ? params.getAll("tag") : [];
 categories = params.has("category") ? params.getAll("category") : [];
 const uncategorized = params.get("uncategorized");
-const hasFilter = tags.length > 0 || categories.length > 0 || Boolean(uncategorized);
+const hasFilter =
+	tags.length > 0 || categories.length > 0 || Boolean(uncategorized);
 
 interface Post {
 	slug: string;

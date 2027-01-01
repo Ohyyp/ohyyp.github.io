@@ -3,13 +3,16 @@ import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import {
 	getLocalizedCategoryUrl,
+	getLocalizedPath,
+	getLocalizedPostUrl,
 	getPostLocale,
 	getPostSlug,
 } from "@utils/i18n-utils";
+import { getDir } from "@utils/url-utils";
 import type { Locale } from "@/types/config";
 
 export interface PostComparable {
-	slug: string;
+	id: string;
 	data: {
 		published: Date;
 	};
@@ -22,7 +25,7 @@ export function comparePostsByDateDesc<T extends PostComparable>(
 	const diff =
 		new Date(b.data.published).getTime() - new Date(a.data.published).getTime();
 	if (diff !== 0) return diff;
-	return getPostSlug(a.slug).localeCompare(getPostSlug(b.slug));
+	return getPostSlug(a.id).localeCompare(getPostSlug(b.id));
 }
 
 const rawPostsCache = new Map<string, Promise<CollectionEntry<"posts">[]>>();
@@ -30,11 +33,11 @@ const rawPostsCache = new Map<string, Promise<CollectionEntry<"posts">[]>>();
 async function loadSortedPosts(
 	locale?: Locale,
 ): Promise<CollectionEntry<"posts">[]> {
-	const allBlogPosts = await getCollection("posts", ({ slug, data }) => {
+	const allBlogPosts = await getCollection("posts", ({ id, data }) => {
 		const isPublished = import.meta.env.PROD ? data.draft !== true : true;
 		if (!isPublished) return false;
 		if (!locale) return true;
-		return getPostLocale(slug, data.lang) === locale;
+		return getPostLocale(id, data.lang) === locale;
 	});
 
 	return [...allBlogPosts].sort(comparePostsByDateDesc);
@@ -65,15 +68,36 @@ export async function getSortedPosts(
 	}));
 
 	for (let i = 1; i < sorted.length; i++) {
-		sorted[i].data.nextSlug = getPostSlug(sorted[i - 1].slug);
+		sorted[i].data.nextSlug = getPostSlug(sorted[i - 1].id);
 		sorted[i].data.nextTitle = sorted[i - 1].data.title;
 	}
 	for (let i = 0; i < sorted.length - 1; i++) {
-		sorted[i].data.prevSlug = getPostSlug(sorted[i + 1].slug);
+		sorted[i].data.prevSlug = getPostSlug(sorted[i + 1].id);
 		sorted[i].data.prevTitle = sorted[i + 1].data.title;
 	}
 
 	return sorted;
+}
+
+export async function getPostStaticPaths(locale: Locale) {
+	const otherLocale: Locale = locale === "zh_CN" ? "en" : "zh_CN";
+	const [entries, otherEntries] = await Promise.all([
+		getSortedPosts(locale),
+		getSortedPosts(otherLocale),
+	]);
+	const otherSlugs = new Set(otherEntries.map((e) => getPostSlug(e.id)));
+	return entries.map((entry) => {
+		const slug = getPostSlug(entry.id);
+		const hasAlternate = otherSlugs.has(slug);
+		const alternateUrl = hasAlternate
+			? getLocalizedPostUrl(slug, otherLocale)
+			: getLocalizedPath("/", otherLocale);
+		return { params: { slug }, props: { entry, alternateUrl, hasAlternate } };
+	});
+}
+
+export function getPostAssetBase(filePath = ""): string {
+	return getDir(filePath.replace(/^src\//, ""));
 }
 
 export type PostForList = {
@@ -87,7 +111,7 @@ export async function getSortedPostsList(
 	const sortedFullPosts = await getRawSortedPosts(locale);
 
 	return sortedFullPosts.map((post) => ({
-		slug: getPostSlug(post.slug),
+		slug: getPostSlug(post.id),
 		data: post.data,
 	}));
 }

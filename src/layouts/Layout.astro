@@ -30,6 +30,10 @@ import { defaultFavicons } from "../constants/icon";
 import type { Favicon } from "../types/config";
 import { pathsEqual, url } from "../utils/url-utils";
 import "katex/dist/katex.css";
+import "./tailwind.css";
+import "./global.css";
+import "../styles/markdown-extend.styl";
+import "../styles/variables.styl";
 
 interface Props {
 	title?: string;
@@ -137,6 +141,7 @@ const bannerOffset =
 		<meta name="twitter:description" content={description || pageTitle}>
 		<meta name="twitter:image" content={ogImageUrl}>
 
+		<meta name="tdm-reservation" content="1" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="generator" content={Astro.generator} />
 		<link rel="canonical" href={selfUrl} />
@@ -260,7 +265,7 @@ function setClickOutsideToClose(panel: string, ignores: string[]) {
 				return;
 			}
 		}
-		panelDom!.classList.add("float-panel-closed");
+		panelDom?.classList.add("float-panel-closed");
 	});
 }
 setClickOutsideToClose("display-setting", ["display-setting", "display-settings-switch"])

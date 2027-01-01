@@ -1,10 +1,10 @@
 ---
+import type { CollectionEntry } from "astro:content";
 import EmptyState from "@components/custom/EmptyState.astro";
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import { getLocalizedPostUrl } from "@utils/i18n-utils";
 import type { Page } from "astro";
-import type { CollectionEntry } from "astro:content";
 import type { Locale } from "@/types/config";
 import PostCard from "./PostCard.astro";
 
@@ -30,7 +30,7 @@ const interval = 50;
                 category={entry.data.category}
                 published={entry.data.published}
                 updated={entry.data.updated}
-                url={getLocalizedPostUrl(entry.slug, lang)}
+                url={getLocalizedPostUrl(entry.id, lang)}
                 image={entry.data.image}
                 description={entry.data.description}
                 draft={entry.data.draft}

@@ -12,8 +12,14 @@ describe("i18n translations completeness", () => {
 			const en = i18n(key, "en");
 			expect(typeof zh).toBe("string");
 			expect(typeof en).toBe("string");
-			expect(zh.trim().length, `Missing zh_CN translation for ${key}`).toBeGreaterThan(0);
-			expect(en.trim().length, `Missing en translation for ${key}`).toBeGreaterThan(0);
+			expect(
+				zh.trim().length,
+				`Missing zh_CN translation for ${key}`,
+			).toBeGreaterThan(0);
+			expect(
+				en.trim().length,
+				`Missing en translation for ${key}`,
+			).toBeGreaterThan(0);
 		}
 	});
 

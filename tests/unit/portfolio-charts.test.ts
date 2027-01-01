@@ -60,7 +60,11 @@ describe("ECharts option builders", () => {
 		expect(buildAllocationDonutOption([], false)).toBeNull();
 
 		const zhLight = buildAllocationDonutOption(snapshot.allocationTree, false);
-		const enDark = buildAllocationDonutOption(snapshot.allocationTree, true, "en");
+		const enDark = buildAllocationDonutOption(
+			snapshot.allocationTree,
+			true,
+			"en",
+		);
 		expect(zhLight).not.toBeNull();
 		expect(enDark).not.toBeNull();
 		expect(JSON.stringify(zhLight)).toContain("核心");
@@ -118,7 +122,9 @@ describe("ECharts option builders", () => {
 	});
 
 	it("builds time-series NAV line option and returns null when empty", () => {
-		expect(buildNavLineOption({ dimensions: ["date"], source: [] }, false)).toBeNull();
+		expect(
+			buildNavLineOption({ dimensions: ["date"], source: [] }, false),
+		).toBeNull();
 
 		const sampleNav = {
 			dimensions: ["date", "Portfolio", "SPY", "QQQ"],
@@ -133,12 +139,20 @@ describe("ECharts option builders", () => {
 			series: Array<{ name: string; type: string }>;
 		};
 		expect(zhOption.xAxis.type).toBe("time");
-		expect(zhOption.series.map((s) => s.name)).toEqual(["组合净值", "SPY", "QQQ"]);
+		expect(zhOption.series.map((s) => s.name)).toEqual([
+			"组合净值",
+			"SPY",
+			"QQQ",
+		]);
 
 		const enOption = buildNavLineOption(sampleNav, false, "en") as {
 			series: Array<{ name: string; type: string }>;
 		};
-		expect(enOption.series.map((s) => s.name)).toEqual(["Portfolio", "SPY", "QQQ"]);
+		expect(enOption.series.map((s) => s.name)).toEqual([
+			"Portfolio",
+			"SPY",
+			"QQQ",
+		]);
 	});
 
 	it("supports Crypto assets, negative cash (no Cash treemap node), and formatted treemap labels", () => {
@@ -262,7 +276,9 @@ describe("ECharts option builders", () => {
 		for (const key of collectKeys(cryptoSnapshot)) {
 			expect(FORBIDDEN_KEYS.has(key)).toBe(false);
 		}
-		expect(buildAllocationDonutOption(cryptoSnapshot.allocationTree, false)).not.toBeNull();
+		expect(
+			buildAllocationDonutOption(cryptoSnapshot.allocationTree, false),
+		).not.toBeNull();
 		const treemap = buildAllocationTreemapOption(
 			cryptoSnapshot.allocationTree,
 			"oneYearChangePct",
@@ -275,8 +291,12 @@ describe("ECharts option builders", () => {
 			value: [12.3, -20.0],
 		});
 		expect(formatted).toBe("BTC\n12.3%");
-		expect(buildExposureBarOption(cryptoSnapshot.exposureTargets, false)).not.toBeNull();
-		expect(buildDrawdownBarOption(cryptoSnapshot.holdings, false)).not.toBeNull();
+		expect(
+			buildExposureBarOption(cryptoSnapshot.exposureTargets, false),
+		).not.toBeNull();
+		expect(
+			buildDrawdownBarOption(cryptoSnapshot.holdings, false),
+		).not.toBeNull();
 		expect(buildNavLineOption(cryptoSnapshot.navHistory, false)).toBeNull();
 	});
 });

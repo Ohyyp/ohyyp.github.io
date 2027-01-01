@@ -1,8 +1,8 @@
 <script lang="ts">
 import { BarChart, LineChart, PieChart, TreemapChart } from "echarts/charts";
 import {
-	DataZoomComponent,
 	DatasetComponent,
+	DataZoomComponent,
 	GridComponent,
 	LegendComponent,
 	TooltipComponent,
@@ -335,7 +335,13 @@ onDestroy(() => {
 
 $: t = COPY[locale];
 
-$: if (donutChart || treemapChart || exposureChart || drawdownChart || navChart) {
+$: if (
+	donutChart ||
+	treemapChart ||
+	exposureChart ||
+	drawdownChart ||
+	navChart
+) {
 	void isDark;
 	void treemapMetric;
 	void locale;
@@ -355,7 +361,9 @@ $: barChartHeight = Math.max(
 $: hasDrawdownData = drawdownRowsCount > 0;
 
 $: filteredHoldings = snapshot.holdings
-	.filter((h: HoldingRow) => bucketFilter === "All" || h.bucket === bucketFilter)
+	.filter(
+		(h: HoldingRow) => bucketFilter === "All" || h.bucket === bucketFilter,
+	)
 	.sort((a: HoldingRow, b: HoldingRow) => {
 		const av = a[sortKey];
 		const bv = b[sortKey];

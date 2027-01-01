@@ -1,6 +1,7 @@
 export type PortfolioBucket = "Core" | "Satellite" | "Cash" | "Futures";
 
-export type PortfolioAssetClass = "ETF" | "Equity" | "Crypto" | "Cash" | "Futures";
+export type PortfolioAssetClass =
+	"ETF" | "Equity" | "Crypto" | "Cash" | "Futures";
 
 export type TreemapColorMetric = "oneYearChangePct" | "athDrawdownPct";
 

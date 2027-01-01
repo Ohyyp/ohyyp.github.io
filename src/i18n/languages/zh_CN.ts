@@ -46,7 +46,8 @@ export const zh_CN: FullTranslation = {
 	[Key.exitImmersive]: "退出沉浸",
 	[Key.tableOfContents]: "文章目录",
 	[Key.lastUpdated]: "最后更新于",
-	[Key.outdatedWarning]: "本文最后更新于 {days} 天前，部分技术细节或已随版本演进发生变化。",
+	[Key.outdatedWarning]:
+		"本文最后更新于 {days} 天前，部分技术细节或已随版本演进发生变化。",
 	[Key.switchLanguage]: "Switch to English",
 	[Key.sourceCode]: "源码",
 	[Key.liveDemo]: "在线访问",

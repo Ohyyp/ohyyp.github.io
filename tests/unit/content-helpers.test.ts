@@ -10,13 +10,13 @@ const { buildCategoryList, buildTagList, comparePostsByDateDesc } =
 describe("comparePostsByDateDesc", () => {
 	it("sorts newer dates first and breaks ties deterministically by slug", () => {
 		const posts = [
-			{ slug: "zh/b-post", data: { published: new Date("2026-11-24") } },
-			{ slug: "zh/a-post", data: { published: new Date("2026-11-24") } },
-			{ slug: "zh/newer", data: { published: new Date("2026-11-25") } },
+			{ id: "zh/b-post", data: { published: new Date("2026-11-24") } },
+			{ id: "zh/a-post", data: { published: new Date("2026-11-24") } },
+			{ id: "zh/newer", data: { published: new Date("2026-11-25") } },
 		];
 
 		const sorted = [...posts].sort(comparePostsByDateDesc);
-		expect(sorted.map((p) => p.slug)).toEqual([
+		expect(sorted.map((p) => p.id)).toEqual([
 			"zh/newer",
 			"zh/a-post",
 			"zh/b-post",
@@ -54,12 +54,13 @@ describe("buildCategoryList", () => {
 			{ name: "未分类", count: 2, url: "/archive/?uncategorized=true" },
 		]);
 
-		const enCategories = buildCategoryList(
-			[{ data: { category: "" } }],
-			"en",
-		);
+		const enCategories = buildCategoryList([{ data: { category: "" } }], "en");
 		expect(enCategories).toEqual([
-			{ name: "Uncategorized", count: 1, url: "/en/archive/?uncategorized=true" },
+			{
+				name: "Uncategorized",
+				count: 1,
+				url: "/en/archive/?uncategorized=true",
+			},
 		]);
 	});
 });

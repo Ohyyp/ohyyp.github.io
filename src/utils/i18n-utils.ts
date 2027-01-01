@@ -8,7 +8,7 @@ export const DEFAULT_LOCALE: Locale = "zh_CN";
 export const SUPPORTED_LOCALES: Locale[] = ["zh_CN", "en"];
 
 export function normalizeLocale(lang?: string | null): Locale {
-	if (lang && lang.toLowerCase().startsWith("en")) {
+	if (lang?.toLowerCase().startsWith("en")) {
 		return "en";
 	}
 	return "zh_CN";
@@ -54,7 +54,10 @@ export function getPostSlug(rawSlug: string): string {
 	return rawSlug.replace(/^(zh|en)\//, "");
 }
 
-export function getPostLocale(rawSlug: string, frontmatterLang?: string): Locale {
+export function getPostLocale(
+	rawSlug: string,
+	frontmatterLang?: string,
+): Locale {
 	if (rawSlug.startsWith("en/")) return "en";
 	if (rawSlug.startsWith("zh/")) return "zh_CN";
 	return normalizeLocale(frontmatterLang);

@@ -1,9 +1,9 @@
-import { experimental_AstroContainer as AstroContainer } from "astro/container";
-import { describe, expect, it } from "vitest";
 import EmptyState from "@components/custom/EmptyState.astro";
 import MomentsView from "@components/custom/MomentsView.astro";
 import ProjectsView from "@components/custom/ProjectsView.astro";
 import TimelineView from "@components/custom/TimelineView.astro";
+import { experimental_AstroContainer as AstroContainer } from "astro/container";
+import { describe, expect, it } from "vitest";
 import { featurePagesConfig } from "@/config";
 
 describe("EmptyState and view empty-state rendering", () => {
