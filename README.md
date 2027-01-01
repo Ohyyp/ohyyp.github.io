@@ -32,6 +32,6 @@ Pushes to `main` are tested and deployed to GitHub Pages by GitHub Actions.
 
 ## License
 
-- Code: [GNU General Public License v3.0](./LICENSE)
+- Code: [GNU General Public License v3.0](./LICENSE) or later (`GPL-3.0-or-later`)
 - Original posts and page text: [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)
 - Third-party code, images, and data: see [THIRD_PARTY_LICENSES.md](./THIRD_PARTY_LICENSES.md)
