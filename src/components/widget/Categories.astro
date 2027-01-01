@@ -25,13 +25,13 @@ const isCollapsed = categories.length >= COLLAPSE_THRESHOLD;
 
 {categories.length > 0 && (
 <WidgetLayout name={i18n(I18nKey.categories, lang)} id="categories" isCollapsed={isCollapsed} collapsedHeight={COLLAPSED_HEIGHT}
-                class={className} style={style}
+                class={className} style={style} lang={lang}
 >
     {categories.map((c) =>
         <ButtonLink
             url={c.url}
             badge={String(c.count)}
-            label={`View all posts in the ${c.name.trim()} category`}
+            label={`${i18n(I18nKey.categories, lang)}: ${c.name.trim()}`}
         >
             {c.name.trim()}
         </ButtonLink>

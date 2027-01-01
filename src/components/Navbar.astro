@@ -46,7 +46,7 @@ const links: NavBarLink[] = getLocalizedNavLinks(locale);
         </a>
         <div class="hidden lg:flex">
             {links.map((l) => {
-                return <a aria-label={l.name} href={l.external ? l.url : url(l.url)} target={l.external ? "_blank" : null}
+                return <a aria-label={l.name} href={l.external ? l.url : url(l.url)} target={l.external ? "_blank" : null} rel={l.external ? "noopener noreferrer" : null}
                           class="btn-plain scale-animation rounded-lg h-11 font-bold px-3.5 xl:px-5 active:scale-95 whitespace-nowrap"
                 >
                     <div class="flex items-center">
@@ -75,24 +75,7 @@ const links: NavBarLink[] = getLocalizedNavLinks(locale);
 </div>
 
 <script>
-function switchTheme() {
-    if (localStorage.theme === 'dark') {
-        document.documentElement.classList.remove('dark');
-        localStorage.theme = 'light';
-    } else {
-        document.documentElement.classList.add('dark');
-        localStorage.theme = 'dark';
-    }
-}
-
 function loadButtonScript() {
-    let switchBtn = document.getElementById("scheme-switch");
-    if (switchBtn) {
-        switchBtn.onclick = function () {
-            switchTheme()
-        };
-    }
-
     let settingBtn = document.getElementById("display-settings-switch");
     if (settingBtn) {
         settingBtn.onclick = function () {

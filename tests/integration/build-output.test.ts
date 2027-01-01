@@ -2,6 +2,11 @@ import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { featurePagesConfig } from "@/config";
+import {
+	BLOCKED_CRAWLERS,
+	CHINESE_AI_CRAWLERS,
+	SEARCH_ENGINES,
+} from "@/data/crawlers";
 
 const distDir = path.resolve(process.cwd(), "dist");
 const contentDir = path.resolve(process.cwd(), "src/content/posts");
@@ -74,6 +79,7 @@ describe("built dist/ integration checks", () => {
 			"en/index.html",
 			"404.html",
 			"portfolio/index.html",
+			"mayhem-items/index.html",
 			"about/index.html",
 			"en/about/index.html",
 			"archive/index.html",
@@ -115,17 +121,31 @@ describe("built dist/ integration checks", () => {
 			zhHome.match(/<button id="immersive-toggle-btn"[^>]*>/)?.[0] ?? "";
 		expect(homeImmersive).not.toContain("lg:flex");
 
-		expect(zhHome).toContain('<meta name="viewport" content="width=device-width, initial-scale=1">');
-		expect(zhHome).toContain('<link rel="canonical" href="https://ohyyp.github.io/">');
-		expect(zhHome).toContain('<meta property="og:image" content="https://ohyyp.github.io/');
-		expect(zhHome).toContain('<link rel="alternate" hreflang="x-default" href="https://ohyyp.github.io/">');
-		expect(zhHome).toContain('<link rel="alternate" hreflang="zh-CN" href="https://ohyyp.github.io/">');
-		expect(zhHome).toContain('<link rel="alternate" hreflang="en" href="https://ohyyp.github.io/en/">');
+		expect(zhHome).toContain(
+			'<meta name="viewport" content="width=device-width, initial-scale=1">',
+		);
+		expect(zhHome).toContain(
+			'<link rel="canonical" href="https://ohyyp.github.io/">',
+		);
+		expect(zhHome).toContain(
+			'<meta property="og:image" content="https://ohyyp.github.io/',
+		);
+		expect(zhHome).toContain(
+			'<link rel="alternate" hreflang="x-default" href="https://ohyyp.github.io/">',
+		);
+		expect(zhHome).toContain(
+			'<link rel="alternate" hreflang="zh-CN" href="https://ohyyp.github.io/">',
+		);
+		expect(zhHome).toContain(
+			'<link rel="alternate" hreflang="en" href="https://ohyyp.github.io/en/">',
+		);
 
 		expect(zhHome).toContain('fetchpriority="high"');
 		expect(zhHome).toContain('loading="eager"');
 		expect(zhHome).toContain("window.__loadPagefind");
-		expect(zhHome).not.toContain("document.addEventListener('DOMContentLoaded', loadPagefind)");
+		expect(zhHome).not.toContain(
+			"document.addEventListener('DOMContentLoaded', loadPagefind)",
+		);
 		expect(zhHome).toContain("CC BY-SA 4.0");
 		expect(zhHome).not.toContain("All Rights Reserved.");
 
@@ -144,6 +164,7 @@ describe("built dist/ integration checks", () => {
 			const zhPost = readDist(`posts/${slug}/index.html`);
 			const hasEn = enSlugs.includes(slug);
 			expect(zhPost).toContain('data-is-post="true"');
+			expect(zhPost.match(/<h1[\s>]/g)).toHaveLength(1);
 			expect(zhPost).toContain(
 				`<link rel="canonical" href="https://ohyyp.github.io/posts/${slug}/">`,
 			);
@@ -161,7 +182,8 @@ describe("built dist/ integration checks", () => {
 			}
 
 			const postProgressClass =
-				zhPost.match(/<div id="reading-progress"[^>]*class="([^"]+)"/)?.[1] ?? "";
+				zhPost.match(/<div id="reading-progress"[^>]*class="([^"]+)"/)?.[1] ??
+				"";
 			expect(postProgressClass.split(/\s+/)).not.toContain("hidden");
 
 			const postImmersive =
@@ -180,7 +202,9 @@ describe("built dist/ integration checks", () => {
 
 		expect(portfolioHtml).toContain('<html lang="zh-CN"');
 		expect(portfolioHtml).toContain("投资组合");
-		expect(portfolioHtml).toContain('<meta name="robots" content="noindex, nofollow">');
+		expect(portfolioHtml).toContain(
+			'<meta name="robots" content="noindex, nofollow">',
+		);
 		expect(portfolioHtml).toContain("data-pagefind-ignore");
 		expect(portfolioHtml).not.toContain('id="navbar"');
 		expect(portfolioHtml).not.toContain('id="sidebar"');
@@ -194,6 +218,15 @@ describe("built dist/ integration checks", () => {
 		expect(robots).not.toContain("/portfolio");
 	});
 
+	it("keeps /mayhem-items/ standalone, noindex, and off the sitemap", () => {
+		const html = readDist("mayhem-items/index.html");
+		expect(html).toContain("海斗装备");
+		expect(html).toContain("无尽之刃");
+		expect(html).toContain('<meta name="robots" content="noindex, nofollow">');
+		expect(html).toContain("data-pagefind-ignore");
+		expect(readDist("sitemap-0.xml")).not.toContain("/mayhem-items");
+	});
+
 	it("generates valid localized RSS feeds without duplicate locale prefixes", () => {
 		const zhRss = readDist("rss.xml");
 		const enRss = readDist("en/rss.xml");
@@ -201,7 +234,9 @@ describe("built dist/ integration checks", () => {
 		expect(zhRss).toContain("<link>https://ohyyp.github.io/</link>");
 		expect(zhRss).toContain("<language>zh-CN</language>");
 		for (const slug of zhSlugs) {
-			expect(zhRss).toContain(`<link>https://ohyyp.github.io/posts/${slug}/</link>`);
+			expect(zhRss).toContain(
+				`<link>https://ohyyp.github.io/posts/${slug}/</link>`,
+			);
 		}
 
 		expect(enRss).toContain("<link>https://ohyyp.github.io/en/</link>");
@@ -241,6 +276,27 @@ describe("built dist/ integration checks", () => {
 			"Sitemap: https://ohyyp.github.io/sitemap-index.xml",
 		);
 
+		const groups = robots.split("\n\n");
+		const rulesFor = (name: string) =>
+			groups
+				.filter((group) => group.split("\n").includes(`User-agent: ${name}`))
+				.map((group) => group.trim().split("\n").at(-1));
+		for (const name of [...BLOCKED_CRAWLERS, "*"]) {
+			expect(rulesFor(name), name).toEqual(["Disallow: /"]);
+		}
+		for (const name of [...SEARCH_ENGINES, ...CHINESE_AI_CRAWLERS]) {
+			expect(rulesFor(name), name).toEqual(["Allow: /"]);
+			expect(
+				BLOCKED_CRAWLERS.filter((blocked) =>
+					name.toLowerCase().includes(blocked.toLowerCase()),
+				),
+				name,
+			).toEqual([]);
+		}
+		for (const page of ["index.html", "mayhem-items/index.html"]) {
+			expect(readDist(page)).toContain('name="tdm-reservation" content="1"');
+		}
+
 		const pagefind = JSON.parse(readDist("pagefind/pagefind-entry.json")) as {
 			languages: Record<string, { page_count: number }>;
 		};
@@ -249,6 +305,24 @@ describe("built dist/ integration checks", () => {
 		}
 		if (enSlugs.length > 0) {
 			expect(pagefind.languages.en?.page_count).toBeGreaterThanOrEqual(1);
+		}
+	});
+
+	it("gives every page one h1, unique ids, and safe external links", () => {
+		for (const file of collectHtmlFiles(distDir)) {
+			const html = fs.readFileSync(file, "utf8");
+			const name = path.relative(distDir, file);
+			expect(html.match(/<h1[\s>]/g) ?? [], name).toHaveLength(1);
+
+			const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
+			expect(
+				ids.filter((id, index) => ids.indexOf(id) !== index),
+				name,
+			).toEqual([]);
+
+			for (const [anchor] of html.matchAll(/<a [^>]*target="_blank"[^>]*>/g)) {
+				expect(anchor, name).toMatch(/rel="[^"]*noopener/);
+			}
 		}
 	});
 

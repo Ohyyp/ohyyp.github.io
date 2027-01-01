@@ -16,11 +16,14 @@ interface Props {
 const { lang, items = moments } = Astro.props;
 ---
 {!featurePagesConfig.moments ? (
+    <>
+    <h1 class="sr-only">{i18n(I18nKey.moments, lang)}</h1>
     <EmptyState
         message={i18n(I18nKey.pageDisabled, lang)}
         actionLabel={i18n(I18nKey.backHome, lang)}
         actionHref={getLocalizedPath("/", lang)}
     />
+    </>
 ) : (
     <div class="flex flex-col gap-4 onload-animation">
         <div class="card-base rounded-[var(--radius-large)] px-7 py-6 flex items-center justify-between">

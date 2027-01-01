@@ -23,10 +23,10 @@ const COLLAPSED_HEIGHT = "7.5rem";
 const isCollapsed = tags.length >= 20;
 ---
 {tags.length > 0 && (
-<WidgetLayout name={i18n(I18nKey.tags, lang)} id="tags" isCollapsed={isCollapsed} collapsedHeight={COLLAPSED_HEIGHT} class={className} style={style}>
+<WidgetLayout name={i18n(I18nKey.tags, lang)} id="tags" isCollapsed={isCollapsed} collapsedHeight={COLLAPSED_HEIGHT} class={className} style={style} lang={lang}>
     <div class="flex gap-2 flex-wrap">
         {tags.map(t => (
-            <ButtonTag href={getLocalizedTagUrl(t.name, lang)} label={`View all posts with the ${t.name.trim()} tag`}>
+            <ButtonTag href={getLocalizedTagUrl(t.name, lang)} label={`${i18n(I18nKey.tags, lang)}: ${t.name.trim()}`}>
                 {t.name.trim()}
             </ButtonTag>
         ))}

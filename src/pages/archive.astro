@@ -14,6 +14,7 @@ const sortedPostsList = featurePagesConfig.archive
 ---
 
 <MainGridLayout title={i18n(I18nKey.archive, "zh_CN")} lang="zh_CN">
+    <h1 class="sr-only">{i18n(I18nKey.archive, "zh_CN")}</h1>
     {!featurePagesConfig.archive ? (
         <EmptyState
             message={i18n(I18nKey.pageDisabled, "zh_CN")}

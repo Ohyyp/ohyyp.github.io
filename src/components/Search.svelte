@@ -16,6 +16,7 @@ let isSearching = false;
 let pagefindLoaded = false;
 let initialized = false;
 let pagefindLoadingPromise: Promise<void> | null = null;
+let latestSearchId = 0;
 
 const fakeResult: SearchResult[] = [
 	{
@@ -71,6 +72,7 @@ const setPanelVisibility = (show: boolean, isDesktop: boolean): void => {
 };
 
 const search = async (keyword: string, isDesktop: boolean): Promise<void> => {
+	const searchId = ++latestSearchId;
 	if (!keyword) {
 		setPanelVisibility(false, isDesktop);
 		result = [];
@@ -101,10 +103,12 @@ const search = async (keyword: string, isDesktop: boolean): Promise<void> => {
 			searchResults = [];
 		}
 
+		if (searchId !== latestSearchId) return;
 		result = searchResults;
 		setPanelVisibility(result.length > 0, isDesktop);
 	} catch (error) {
 		console.error("Search error:", error);
+		if (searchId !== latestSearchId) return;
 		result = [];
 		setPanelVisibility(false, isDesktop);
 	} finally {
@@ -132,17 +136,9 @@ onMount(() => {
 	}
 });
 
-$: if (initialized && keywordDesktop) {
-	(async () => {
-		await search(keywordDesktop, true);
-	})();
-}
+$: if (initialized) void search(keywordDesktop, true);
 
-$: if (initialized && keywordMobile) {
-	(async () => {
-		await search(keywordMobile, false);
-	})();
-}
+$: if (initialized) void search(keywordMobile, false);
 </script>
 
 <div id="search-bar" class="hidden lg:flex transition-all items-center h-11 mr-2 rounded-lg
@@ -150,7 +146,7 @@ $: if (initialized && keywordMobile) {
       dark:bg-white/5 dark:hover:bg-white/10 dark:focus-within:bg-white/10
 ">
     <Icon icon="material-symbols:search" class="absolute text-[1.25rem] pointer-events-none ml-3 transition my-auto text-black/30 dark:text-white/30"></Icon>
-    <input placeholder="{i18n(I18nKey.search, lang)}" bind:value={keywordDesktop} on:focus={() => { void ensurePagefindLoaded(); search(keywordDesktop, true); }}
+    <input aria-label={i18n(I18nKey.search, lang)} placeholder="{i18n(I18nKey.search, lang)}" bind:value={keywordDesktop} on:focus={() => { void ensurePagefindLoaded(); search(keywordDesktop, true); }}
            class="transition-all pl-10 text-sm bg-transparent outline-0
          h-full w-40 active:w-60 focus:w-60 text-black/50 dark:text-white/50"
     >
@@ -169,7 +165,7 @@ top-20 left-4 md:left-[unset] right-4 shadow-2xl rounded-2xl p-2">
       dark:bg-white/5 dark:hover:bg-white/10 dark:focus-within:bg-white/10
   ">
         <Icon icon="material-symbols:search" class="absolute text-[1.25rem] pointer-events-none ml-3 transition my-auto text-black/30 dark:text-white/30"></Icon>
-        <input placeholder="{i18n(I18nKey.search, lang)}" bind:value={keywordMobile} on:focus={() => { void ensurePagefindLoaded(); }}
+        <input aria-label={i18n(I18nKey.search, lang)} placeholder="{i18n(I18nKey.search, lang)}" bind:value={keywordMobile} on:focus={() => { void ensurePagefindLoaded(); }}
                class="pl-10 absolute inset-0 text-sm bg-transparent outline-0
                focus:w-60 text-black/50 dark:text-white/50"
         >
