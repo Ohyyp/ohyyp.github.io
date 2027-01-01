@@ -7,7 +7,7 @@ export interface StatFilter {
 	keys: string[];
 }
 
-export type SortKey = "winRate" | "total" | string;
+export type SortKey = "pickRate" | "winRate" | "total" | string;
 
 export interface ItemCriteria {
 	query: string;
@@ -175,7 +175,8 @@ export function sortItems(
 	const direction = descending ? -1 : 1;
 	const value = (item: LolItem) => {
 		if (sortKey === "total") return item.total;
-		if (sortKey === "winRate") return item.winRate ?? direction * 1000;
+		if (sortKey === "pickRate" || sortKey === "winRate")
+			return item[sortKey] ?? direction * 1000;
 		return statValue(item, sortKey);
 	};
 	return [...items].sort(

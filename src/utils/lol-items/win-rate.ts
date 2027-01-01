@@ -1,4 +1,4 @@
-import type { LolItem } from "../../types/lol-items.ts";
+import type { LolItem, LolWinRates } from "../../types/lol-items.ts";
 
 export interface GameRecord {
 	games: number;
@@ -18,11 +18,11 @@ const TRANSFORMED_ITEMS: Record<number, number> = {
 
 const UNRATED_TIERS = ["basic", "epic", "consumable", "starter"];
 
-function winRateGap(
+function measure(
 	holdings: RecordsByChampion,
 	totals: Record<string, GameRecord>,
 	ids: number[],
-): number | undefined {
+): { winRate: number; pickRate: number } | undefined {
 	let games = 0;
 	let extraWins = 0;
 	for (const [champion, entries] of Object.entries(holdings)) {
@@ -36,15 +36,23 @@ function winRateGap(
 		}
 	}
 	if (games < MIN_GAMES) return undefined;
-	return Number(((extraWins / games) * 100).toFixed(1));
+	const appearances = Object.values(totals).reduce(
+		(sum, total) => sum + total.games,
+		0,
+	);
+	return {
+		winRate: Number(((extraWins / games) * 100).toFixed(1)),
+		pickRate: Number(((games / appearances) * 100).toFixed(2)),
+	};
 }
 
-export function buildWinRates(
+export function buildItemRates(
 	items: Pick<LolItem, "id" | "tier" | "into">[],
 	holdings: RecordsByChampion,
 	totals: Record<string, GameRecord>,
-): Record<string, number> {
+): Pick<LolWinRates, "rates" | "pickRates"> {
 	const rates: Record<string, number> = {};
+	const pickRates: Record<string, number> = {};
 	for (const { id, tier, into } of items) {
 		if (UNRATED_TIERS.includes(tier)) continue;
 		const finished = TRANSFORMED_ITEMS[id] ?? id;
@@ -52,12 +60,18 @@ export function buildWinRates(
 		const forms = Object.entries(TRANSFORMED_ITEMS)
 			.filter(([, result]) => result === finished)
 			.map(([source]) => Number(source));
-		const rate = winRateGap(holdings, totals, [finished, ...forms]);
-		if (rate !== undefined) rates[id] = rate;
+		const measured = measure(holdings, totals, [finished, ...forms]);
+		if (!measured) continue;
+		rates[id] = measured.winRate;
+		pickRates[id] = measured.pickRate;
 	}
-	return rates;
+	return { rates, pickRates };
 }
 
 export function formatWinRate(rate: number): string {
 	return `${rate > 0 ? "+" : ""}${rate.toFixed(1)}%`;
+}
+
+export function formatPickRate(rate: number): string {
+	return `${rate.toFixed(rate < 1 ? 2 : 1)}%`;
 }

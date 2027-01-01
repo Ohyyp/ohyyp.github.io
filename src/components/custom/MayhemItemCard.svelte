@@ -2,7 +2,7 @@
 import type { LolItem } from "@/types/lol-items";
 import { STAT_LABELS, TIER_LABELS } from "@/utils/lol-items/filter";
 import { wikiUrl } from "@/utils/lol-items/wiki";
-import { formatWinRate } from "@/utils/lol-items/win-rate";
+import { formatPickRate, formatWinRate } from "@/utils/lol-items/win-rate";
 
 interface Props {
 	item: LolItem;
@@ -52,6 +52,9 @@ const recipes = $derived(
 				<p class="font-bold text-amber-700 dark:text-amber-300">{item.total}</p>
 				{#if item.winRate !== undefined}
 					<p class={["text-xs font-semibold", item.winRate >= 0 ? "text-emerald-700 dark:text-emerald-300" : "text-red-700 dark:text-red-300"]}>胜率 {formatWinRate(item.winRate)}</p>
+				{/if}
+				{#if item.pickRate !== undefined}
+					<p class="text-xs text-slate-500 dark:text-zinc-400">登场率 {formatPickRate(item.pickRate)}</p>
 				{/if}
 			</div>
 		</a>

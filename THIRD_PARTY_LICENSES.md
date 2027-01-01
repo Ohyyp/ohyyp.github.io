@@ -48,12 +48,12 @@ SOFTWARE.
 
 ---
 
-## AramHex (ARAM: Mayhem win rates)
+## AramHex (ARAM: Mayhem win and pick rates)
 
 - **Repository:** https://github.com/czgreat/aramhex-data
 - **Used by:** `/mayhem-items/` and `src/data/mayhem-item-win-rates.json`
 - **License:** [Creative Commons Attribution-NonCommercial 4.0 International](https://creativecommons.org/licenses/by-nc/4.0/). This data file is not covered by this repository's GPL-3.0 license and may not be used commercially.
-- **Changes:** champion-level records are aggregated into one win rate difference per item.
+- **Changes:** champion-level records are aggregated into one win rate difference and one pick rate per item.
 
 ---
 

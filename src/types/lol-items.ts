@@ -30,12 +30,14 @@ export interface LolItem {
 	effects: LolLine[];
 	approximate?: boolean;
 	winRate?: number;
+	pickRate?: number;
 }
 
 export interface LolWinRates {
 	patch: string;
 	until: string;
 	rates: Record<string, number>;
+	pickRates: Record<string, number>;
 }
 
 export interface LolItemSnapshot {

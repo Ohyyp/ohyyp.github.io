@@ -4,7 +4,7 @@ import {
 	ASSIGNED_ROLES,
 	OUTDATED_ITEMS,
 } from "../src/utils/lol-items/classify.ts";
-import { buildWinRates } from "../src/utils/lol-items/win-rate.ts";
+import { buildItemRates } from "../src/utils/lol-items/win-rate.ts";
 
 const DATA_DRAGON = "https://ddragon.leagueoflegends.com";
 const COMMUNITY_DRAGON = "https://raw.communitydragon.org";
@@ -71,13 +71,14 @@ try {
 		getJson(`${base}/hero_item_holdings.json`),
 		getJson(`${base}/equipment_heroes.json`),
 	]);
-	const rates = buildWinRates(snapshot.items, holdings, totals);
+	const { rates, pickRates } = buildItemRates(snapshot.items, holdings, totals);
 	const count = Object.keys(rates).length;
 	if (count < 50) throw new Error(`only ${count} win rates`);
 	const winRates = {
 		patch: latest.patch,
 		until: latest.snapshot_at.slice(0, 10),
 		rates,
+		pickRates,
 	};
 	await fs.writeFile(WIN_RATES, `${JSON.stringify(winRates)}\n`);
 	console.log(`Saved ${count} win rates for ${latest.patch}`);

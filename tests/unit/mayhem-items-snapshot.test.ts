@@ -12,12 +12,18 @@ import { lineText } from "@/utils/lol-items/tooltip";
 const snapshot = rawSnapshot as unknown as LolItemSnapshot;
 
 describe("mayhem item snapshot", () => {
-	it("has plausible win rates", () => {
+	it("has plausible win and pick rates", () => {
 		const rates = Object.values(winRates.rates);
 		expect(winRates.patch).toMatch(/^\d+\.\d+$/);
 		expect(winRates.until).toMatch(/^\d{4}-\d{2}-\d{2}$/);
 		expect(rates.length).toBeGreaterThan(50);
 		expect(rates.every((rate) => Math.abs(rate) < 30)).toBe(true);
+		expect(Object.keys(winRates.pickRates)).toEqual(
+			Object.keys(winRates.rates),
+		);
+		expect(
+			Object.values(winRates.pickRates).every((rate) => rate > 0 && rate < 100),
+		).toBe(true);
 	});
 
 	it("contains a complete, fully labelled item set without raw placeholders", () => {
