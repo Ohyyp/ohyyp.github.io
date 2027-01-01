@@ -31,6 +31,3 @@ yarn.lock
 .idea/
 *.iml
 .vscode/
-
-# local AI/session context (contains private notes; keep out of public repo)
-CONTEXT.md
